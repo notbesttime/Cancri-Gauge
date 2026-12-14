@@ -112,6 +112,9 @@ let lastNamesAt = 0;
 const NAMES_INTERVAL = 300000;  // 5 分钟刷新一次模型名映射
 const COLLECT_INTERVAL = 60000;  // 每分钟采集一次官方额度/用量，保证推送数据新鲜
 const PUSH_INTERVAL = 12000;  // 12 秒推一次，够快又不浪费
+// App 关掉后看护进程不该永远挂着：连续这么久没见到 App 就自己退出
+const IDLE_EXIT_MS = Number(process.env.CANCRI_IDLE_EXIT_MS || 10 * 60 * 1000);
+let idleSince = 0;
 
 let lastState = '';
 function setState(s, msg) {
@@ -176,6 +179,7 @@ async function tick() {
   try { page = await pickPage(); } catch {}
 
   if (page) {
+    idleSince = 0;
     // 定期同步「外接模型 id -> 真名」映射（存在 App 的 localStorage 里）
     if (!lastNamesAt || Date.now() - lastNamesAt > NAMES_INTERVAL) {
       lastNamesAt = Date.now();
@@ -205,6 +209,17 @@ async function tick() {
     }
     setState('no-port', C.yellow('! App 在运行但没有调试端口 —— 关掉 App 后用 启动.bat 重开即可挂上'));
     return false;
+  }
+
+  // App 确实没在跑：计时，超时就退出，不留后台进程
+  if (running === false) {
+    if (!idleSince) idleSince = Date.now();
+    if (Date.now() - idleSince > IDLE_EXIT_MS) {
+      log(C.gray('App 已关闭超过 ' + Math.round(IDLE_EXIT_MS / 60000) + ' 分钟，看护退出（不留后台进程）'));
+      process.exit(0);
+    }
+  } else {
+    idleSince = 0;
   }
 
   if (running === null) setState('unknown', C.gray('· 未检测到调试端口，等待中...（App 用 启动.bat 启动后会自动挂上）'));
