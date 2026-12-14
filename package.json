@@ -1,8 +1,8 @@
 {
-  "name": "cancri-usage-overlay",
+  "name": "cancri-gauge",
   "version": "2.5.0",
   "private": false,
-  "description": "Cancri Code 用量悬浮窗：在 App 内显示套餐额度、真实对话速率、各模型占比，支持 今天/24h/7天/30天/全部 范围切换",
+  "description": "Cancri Code 用量仪表：挂在软件内的悬浮窗，显示套餐额度、真实对话速率、各模型占比，支持 今天/24h/7天/30天/全部",
   "type": "module",
   "license": "MIT",
   "engines": {

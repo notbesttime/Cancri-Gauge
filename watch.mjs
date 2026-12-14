@@ -238,7 +238,7 @@ async function main() {
   const lock = await SINGLETON;
   if (!lock.ok) process.exit(0);
   console.log('');
-  console.log(C.cyan('  Cancri 用量悬浮窗 ') + C.gray('· 看护进程'));
+  console.log(C.cyan('  Cancri Gauge ') + C.gray('· 看护进程'));
   console.log(C.gray('  ────────────────────────────────────────────'));
   if (!fs.existsSync(OVERLAY)) { console.log(C.red('x 缺少 overlay.js')); process.exit(1); }
   log(C.gray('模式: ') + (TAKEOVER ? C.yellow('takeover（允许优雅重启 App）') : C.green('只挂载（绝不碰你的 App）')));

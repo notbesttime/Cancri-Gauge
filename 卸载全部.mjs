@@ -30,7 +30,7 @@ function runPS(script) {
 }
 
 console.log('');
-console.log('  Cancri 用量悬浮窗 · 彻底卸载');
+console.log('  Cancri Gauge · 彻底卸载');
 console.log('  ' + '-'.repeat(44));
 
 // 1) 移除悬浮窗

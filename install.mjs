@@ -63,7 +63,7 @@ function readShortcuts() {
 }
 
 console.log('');
-console.log('  Cancri 用量悬浮窗 · 安装器');
+console.log('  Cancri Gauge · 安装器');
 console.log('  ' + '-'.repeat(46));
 
 // 1) Node

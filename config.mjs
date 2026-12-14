@@ -100,7 +100,7 @@ export function describeEnv() {
 const isMain = (() => { try { return process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } })();
 if (isMain) {
   const d = describeEnv();
-  console.log('Cancri 用量悬浮窗 · 环境诊断');
+  console.log('Cancri Gauge · 环境诊断');
   console.log('  平台      ' + d.platform);
   console.log('  Node      ' + d.node);
   console.log('  App 路径  ' + d.exe);
