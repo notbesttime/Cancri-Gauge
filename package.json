@@ -12,6 +12,10 @@
     "win32"
   ],
   "scripts": {
+    "install": "node install.mjs --yes",
+    "check": "node install.mjs --check",
+    "uninstall": "node 卸载全部.mjs",
+    "purge": "node 卸载全部.mjs --purge",
     "start": "node boot.mjs",
     "serve": "node boot.mjs --serve",
     "watch": "node watch.mjs",

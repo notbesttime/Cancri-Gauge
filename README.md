@@ -16,37 +16,91 @@
 ## 前置要求
 
 - Windows 10 / 11
-- Node.js 18 或更新
+- Node.js 18 或更新（`node -v` 能跑就行）
 - 已安装并登录 Cancri Code
 
-## 安装（三步）
+## 让 AI 帮你装（推荐，零手工）
+
+把下面整段**复制给你的 AI 助手**（Claude Code / Cursor / Cline / 通义灵码 / 任何能执行命令的都能用）。
+它会自己装好，你只需要双击 Cancri Code 图标。
+
+```
+⚠️ 贴之前把 <仓库地址> 换成这个页面的真实地址（就是浏览器地址栏那个）。
+```
+
+```
+请帮我在本机安装「Cancri 用量悬浮窗」。这是一个给 Cancri Code 加用量悬浮窗的
+小插件，仓库地址：<仓库地址>。
+
+我的目标：装完之后我只要双击 Cancri Code 图标就能自动带悬浮窗，
+不需要我自己去双击任何 .bat 文件。
+
+请按这个顺序做：
+
+1. 确认是 Windows，执行 node -v 看版本。低于 18 或没有 Node.js，先告诉我怎么装。
+
+2. 把仓库 clone 或下载到一个固定目录（路径尽量不要有空格），进入该目录。
+
+3. 执行：node install.mjs --yes
+
+4. 如果第 3 步报「没找到 cancri-code.exe」：
+   - 在磁盘上搜索 cancri-code.exe（常见位置：C:/Users/<我>/AppData/Local/Programs/、
+     D:/ 下的 Games 目录、或开始菜单快捷方式指向的位置）
+   - 找到后把它写进插件目录的 config.json，格式：
+     {"exe": "完整路径"}
+   - 然后重新执行 node install.mjs --yes
+
+5. 确认输出里这 4 项都是 [OK]：
+   config.json 指向正确 / 快捷方式已备份 / 隐藏启动器已生成 / 快捷方式已接管
+
+6. 执行 node install.mjs --check 复核一遍，把结果给我看。
+
+7. 最后告诉我两件事：
+   - 现在要把 Cancri Code 完全关掉，再从桌面图标重新打开（这一步必须我自己做）
+   - 以后怎么卸载（双击 完全卸载.bat）
+
+约束（请务必遵守）：
+- 不要用 taskkill /F 强杀正在运行的 Cancri Code。
+- 不要改注册表、不要加开机自启、不要设全局环境变量。
+- 如果 Cancri Code 正开着，只提醒我关掉重开，不要替我重启它。
+- 不要修改插件源码；装不上就把报错原文发给我。
+```
+
+### 超短版（懒人一句话）
+
+不想贴那么长，只给 AI 这一句也能跑：
+
+```
+帮我装这个 Cancri Code 用量悬浮窗插件：把 <仓库地址> clone 下来，
+在该目录执行 node install.mjs --yes，自检 4 项全 [OK] 就告诉我
+"把 Cancri Code 关掉重开"，装不上把报错原文发我。别用 taskkill /F 杀我的 App。
+```
+
+装完的效果：**以后双击 Cancri Code 图标，右下角就自动有悬浮窗**，不用再碰任何脚本。
+
+> 为什么需要"关掉重开一次"：悬浮窗靠 WebView2 的调试端口注入，而这个端口只能在
+> App 进程**启动的那一刻**开启。所以第一次装完要重启 App，之后就一直是自动的了。
+
+## 手动安装（三步）
+
+不想用 AI 的话，自己点也行：
 
 ### 1. 下载
 
 ```
-git clone https://github.com/<你的用户名>/cancri-usage-overlay.git
+git clone <仓库地址>
 cd cancri-usage-overlay
 ```
 
-或者下载 ZIP 解压到任意目录。
-
 ### 2. 双击 `接管快捷方式.bat`
 
-它会自动：
+或者命令行 `node install.mjs --yes`（两者等价，后者输出更详细）。
 
-1. 找到你的 Cancri Code 装在哪（config.json / 快捷方式 / 备份 / 常见目录，四处查找）
-2. 把路径写进 `config.json`，Node 侧就不用瞎猜
-3. 生成 `隐藏启动.vbs`，并把桌面 / 开始菜单的 Cancri Code 快捷方式指向它
-4. **备份原快捷方式**到 `data/shortcut-backup.json`
+它会自动：找到 App 位置 → 写 `config.json` → 生成 `隐藏启动.vbs` → 接管快捷方式（先备份）。
 
 ### 3. 重新打开 Cancri Code
 
-从桌面图标启动即可，约 1–2 秒后右下角出现悬浮窗。
-
-**以后每次启动都会自动挂上**，不需要再点任何东西。
-
-> 已经在运行的 App 不会自动长出悬浮窗——调试端口只能在进程启动时开启。
-> 想立刻看到效果：关掉 App 再重新打开。
+从桌面图标启动，约 1–2 秒后右下角出现悬浮窗。以后每次启动都自动挂上。
 
 ## 卸载
 
@@ -136,6 +190,9 @@ node inject.mjs --remove   移除悬浮窗
 node inject.mjs --status   查看状态（JSON）
 node collect.mjs           采集一次官方用量
 node config.mjs            环境诊断
+node install.mjs --yes     一步装完（非交互）
+node install.mjs --check   只体检不改动
+node 卸载全部.mjs --purge   彻底卸载含数据
 ```
 
 ## 文件结构
@@ -149,6 +206,8 @@ collect.mjs        官方用量采集（额度 / 调用明细）
 history.mjs        对话归档 -> 逐轮历史（速率来源）
 dataset.mjs        范围聚合 + 打包（server 与 watch 共用）
 config.mjs         路径 / 端口配置与自动探测
+install.mjs        一步式安装器（给 AI 和人用）
+卸载全部.mjs        彻底卸载（--purge 连数据一起删）
 server.mjs         本地网页面板服务
 dashboard.html     网页面板
 接管快捷方式.ps1    安装：探测路径 + 改快捷方式 + 写 config.json
