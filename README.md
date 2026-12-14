@@ -14,7 +14,7 @@
 <img src="docs/overlay-card.png" width="300" alt="展开的悬浮窗">
 <img src="docs/overlay-pill.png" width="300" alt="收起的胶囊">
 
-<sub>左：展开状态（套餐额度 / 对话速度 / 累计用量 / 各模型占比 / 今日费用）· 右：收起状态</sub>
+<sub>左：展开状态（套餐额度 / 对话速度 / 累计用量 / 各模型占比 / 今日费用）· 右：收起状态<br>截图为示例数据</sub>
 
 > App 里已经能看到用量明细，但看不到「总用量」和「各模型占比」——这个插件补的就是这块。
 
@@ -31,7 +31,7 @@
 
 ```
 请帮我在本机安装「Cancri 用量悬浮窗」。这是一个给 Cancri Code 加用量悬浮窗的
-小插件，仓库地址：https://github.com/notbesttime/Cancri-Gauge-。
+小插件，仓库地址：https://github.com/notbesttime/Cancri-Gauge。
 
 我的目标：装完之后我只要双击 Cancri Code 图标就能自动带悬浮窗，
 不需要我自己去双击任何 .bat 文件。
@@ -72,7 +72,7 @@
 不想贴那么长，只给 AI 这一句也能跑：
 
 ```
-帮我装这个 Cancri Code 用量悬浮窗插件：把 https://github.com/notbesttime/Cancri-Gauge- clone 下来，
+帮我装这个 Cancri Code 用量悬浮窗插件：把 https://github.com/notbesttime/Cancri-Gauge clone 下来，
 在该目录执行 node install.mjs --yes，自检 4 项全 [OK] 就告诉我
 "把 Cancri Code 关掉重开"，装不上把报错原文发我。别用 taskkill /F 杀我的 App。
 ```
@@ -89,8 +89,8 @@
 ### 1. 下载
 
 ```
-git clone https://github.com/notbesttime/Cancri-Gauge-
-cd Cancri-Gauge-
+git clone https://github.com/notbesttime/Cancri-Gauge
+cd Cancri-Gauge
 ```
 
 ### 2. 双击 `接管快捷方式.bat`
