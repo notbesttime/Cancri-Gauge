@@ -1,0 +1,2165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Cancri 用量总览</title>
+<style>
+/* 账户邮箱 */
+.q-mail{font-size:15px;font-weight:600;letter-spacing:.2px;color:var(--text);word-break:break-all;}
+
+/* ==========================================================================
+   1. 基础变量与重置
+   ========================================================================== */
+:root{
+  --bg:#0f1115;
+  --card:#171a21;
+  --card-2:#1b1f27;
+  --card-3:#1e232c;
+  --line:#262b36;
+  --line-soft:#20242d;
+  --text:#e7eaf0;
+  --text-2:#b9c0cf;
+  --muted:#8b94a7;
+  --dim:#5f6878;
+  --green:#4ade80;
+  --blue:#38bdf8;
+  --amber:#fbbf24;
+  --red:#f87171;
+  --violet:#a78bfa;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 1px 0 rgba(255,255,255,.03), 0 18px 40px -28px rgba(0,0,0,.9);
+  --mono:"SF Mono", "JetBrains Mono", "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --sans:system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+         "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+html,body{ margin:0; padding:0; }
+
+body{
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgba(56,189,248,.10), transparent 62%),
+    radial-gradient(980px 520px at 92% -4%, rgba(74,222,128,.08), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  min-height:100vh;
+}
+
+h1,h2,h3,h4{ margin:0; font-weight:600; }
+p{ margin:0; }
+button{ font-family:inherit; }
+code{ font-family:var(--mono); font-size:.92em; }
+
+.hidden{ display:none !important; }
+.num{ font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.tnum{ font-variant-numeric:tabular-nums; }
+
+/* 自定义滚动条（克制一点） */
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:#2a303b; border-radius:10px; border:2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover{ background:#36404e; }
+
+/* ==========================================================================
+   2. 布局骨架
+   ========================================================================== */
+.app{
+  max-width:1440px;
+  margin:0 auto;
+  padding:0 28px 44px;
+}
+
+/* ==========================================================================
+   3. 顶部栏
+   ========================================================================== */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:18px 0 16px;
+  margin-bottom:20px;
+  border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(15,17,21,.94) 40%, rgba(15,17,21,.72));
+  backdrop-filter:blur(12px);
+}
+
+.brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+
+.logo{
+  width:38px; height:38px;
+  flex:0 0 auto;
+  display:grid; place-items:center;
+  border-radius:11px;
+  background:linear-gradient(150deg, rgba(56,189,248,.20), rgba(74,222,128,.14));
+  border:1px solid #2b3542;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.logo svg{ width:22px; height:22px; display:block; }
+
+.brand-text{ min-width:0; }
+.brand-text h1{
+  font-size:16.5px;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.brand-sub{
+  font-size:11.5px;
+  color:var(--dim);
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+
+.top-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-left:8px;
+  min-width:0;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:24px;
+  padding:0 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.3px;
+  border:1px solid transparent;
+  white-space:nowrap;
+}
+.badge-plan{
+  color:#0b1220;
+  background:linear-gradient(135deg, var(--green), #2fd18f);
+  border-color:rgba(74,222,128,.5);
+  box-shadow:0 4px 14px -8px rgba(74,222,128,.9);
+}
+.badge-plan.is-free{
+  background:linear-gradient(135deg,#94a3b8,#6b7787);
+  border-color:rgba(148,163,184,.45);
+  box-shadow:none;
+}
+.badge-dot{
+  width:6px; height:6px; border-radius:50%;
+  background:#0b1220; opacity:.75;
+}
+
+.meta-item{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.meta-item strong{ color:var(--text-2); font-weight:600; }
+.meta-item .meta-ico{ width:13px; height:13px; opacity:.6; flex:0 0 auto; }
+.meta-sep{
+  width:1px; height:16px;
+  background:var(--line);
+  display:inline-block;
+}
+
+.top-actions{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+.btn-refresh{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  height:34px;
+  padding:0 14px;
+  border-radius:var(--radius-sm);
+  border:1px solid #2d3846;
+  background:linear-gradient(180deg,#232a35,#1b212a);
+  color:var(--text);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:border-color .16s ease, background .16s ease, transform .1s ease;
+}
+.btn-refresh:hover:not(:disabled){
+  border-color:#3d4b5d;
+  background:linear-gradient(180deg,#28313d,#1f262f);
+}
+.btn-refresh:active:not(:disabled){ transform:translateY(1px); }
+.btn-refresh:disabled{ opacity:.62; cursor:progress; }
+.btn-refresh:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+
+.btn-refresh .btn-ico{
+  width:15px; height:15px;
+  color:var(--blue);
+  transition:color .16s ease;
+}
+.btn-refresh.is-busy .btn-ico{ animation:spin .9s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ==========================================================================
+   4. 通用卡片 / 面板
+   ========================================================================== */
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+.panel-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:15px 18px 13px;
+  border-bottom:1px solid var(--line-soft);
+  flex-wrap:wrap;
+}
+.panel-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13.5px;
+  font-weight:600;
+  letter-spacing:.2px;
+  color:var(--text);
+}
+.panel-title .tick{
+  width:3px; height:14px;
+  border-radius:2px;
+  background:linear-gradient(180deg,var(--green),var(--blue));
+  display:inline-block;
+}
+.panel-sub{
+  font-size:12px;
+  color:var(--dim);
+  margin-left:2px;
+}
+.panel-head .spacer{ margin-left:auto; }
+.panel-body{ padding:16px 18px 18px; }
+
+/* ==========================================================================
+   5. 概览卡片（4 张）
+   ========================================================================== */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:14px;
+  margin-bottom:16px;
+}
+
+.card{
+  position:relative;
+  padding:15px 16px 14px;
+  background:linear-gradient(180deg, var(--card), #14171d);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transition:border-color .18s ease, transform .18s ease;
+}
+.card::after{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+}
+.card:hover{ border-color:#2f3743; }
+
+.card-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.card-label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.4px;
+  white-space:nowrap;
+}
+.card-ico{
+  width:15px; height:15px;
+  margin-left:auto;
+  color:#4a5464;
+  flex:0 0 auto;
+}
+
+.card-value{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:-.4px;
+  line-height:1.15;
+  color:var(--text);
+}
+.card-value .unit{
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--dim);
+  letter-spacing:0;
+}
+.card-value.is-warn{ color:var(--amber); }
+.card-value.is-bad{ color:var(--red); }
+
+.card-foot{
+  margin-top:11px;
+  font-size:11.5px;
+  color:var(--muted);
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  align-items:center;
+  min-height:18px;
+}
+.card-foot .kv{ white-space:nowrap; }
+.card-foot .k{ color:var(--dim); }
+.card-foot .v{ color:var(--text-2); font-family:var(--mono); font-size:11.5px; }
+.card-foot .v-ok{ color:var(--green); }
+.card-foot .v-warn{ color:var(--amber); }
+
+/* 进度条 */
+.bar{
+  position:relative;
+  height:6px;
+  margin-top:12px;
+  border-radius:999px;
+  background:#20252e;
+  overflow:hidden;
+}
+.bar-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#22c55e,#4ade80);
+  transition:width .5s cubic-bezier(.22,.61,.36,1);
+}
+.bar-fill.accent-blue{ background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+.bar-fill.accent-violet{ background:linear-gradient(90deg,#7c3aed,#a78bfa); }
+.bar-fill.warn{ background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.bar-fill.hot{ background:linear-gradient(90deg,#ef4444,#fb923c); }
+
+/* ==========================================================================
+   6. 模型占比区（环形图 + 表格）
+   ========================================================================== */
+.models-panel{ margin-bottom:16px; }
+.models-body{
+  display:grid;
+  grid-template-columns:270px minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+}
+
+.donut-wrap{
+  position:relative;
+  width:100%;
+  max-width:270px;
+  aspect-ratio:1 / 1;
+  margin:2px auto 0;
+}
+.donut-wrap svg{ width:100%; height:100%; display:block; }
+
+.donut-center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  pointer-events:none;
+  text-align:center;
+}
+.donut-center .dc-label{
+  font-size:10.5px;
+  letter-spacing:1.4px;
+  color:var(--dim);
+  text-transform:uppercase;
+}
+.donut-center .dc-value{
+  font-family:var(--mono);
+  font-size:19px;
+  font-weight:600;
+  letter-spacing:-.3px;
+  color:var(--text);
+}
+.donut-center .dc-sub{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.donut-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin-top:14px;
+  justify-content:center;
+  max-width:270px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+  color:var(--muted);
+  max-width:100%;
+}
+.legend-item .swatch{
+  width:8px; height:8px;
+  border-radius:2.5px;
+  flex:0 0 auto;
+}
+.legend-item .lg-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:138px;
+  color:var(--text-2);
+  font-family:var(--mono);
+  font-size:11px;
+}
+
+/* 表格通用 */
+.table-wrap{
+  width:100%;
+  overflow-x:auto;
+  border-radius:var(--radius-sm);
+}
+table.grid{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.5px;
+}
+table.grid thead th{
+  position:sticky;
+  top:0;
+  text-align:left;
+  font-weight:600;
+  font-size:11.5px;
+  letter-spacing:.4px;
+  color:var(--dim);
+  padding:8px 10px;
+  border-bottom:1px solid var(--line);
+  background:var(--card);
+  white-space:nowrap;
+  z-index:1;
+}
+table.grid tbody td{
+  padding:9px 10px;
+  border-bottom:1px solid #1d212a;
+  color:var(--text-2);
+  vertical-align:middle;
+  white-space:nowrap;
+}
+table.grid tbody tr:last-child td{ border-bottom:none; }
+table.grid tbody tr{ transition:background .13s ease; }
+table.grid tbody tr:hover td{ background:#1b1f27; }
+
+td.t-right, th.t-right{ text-align:right; }
+td.t-num{
+  font-family:var(--mono);
+  font-variant-numeric:tabular-nums;
+  color:var(--text);
+}
+
+.model-cell{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.model-dot{
+  width:8px; height:8px;
+  border-radius:50%;
+  flex:0 0 auto;
+  box-shadow:0 0 0 3px rgba(255,255,255,.03);
+}
+.model-name{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--text);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:230px;
+}
+.model-name.is-zero{ color:var(--dim); }
+
+/* 表内占比条 */
+.share-cell{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:132px;
+}
+.share-track{
+  flex:1 1 auto;
+  height:5px;
+  border-radius:999px;
+  background:#20252e;
+  overflow:hidden;
+  min-width:56px;
+}
+.share-fill{
+  height:100%;
+  border-radius:999px;
+  transition:width .45s ease;
+}
+.share-val{
+  flex:0 0 auto;
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--muted);
+  min-width:40px;
+  text-align:right;
+}
+
+.price-cell{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--muted);
+}
+.price-cell .long-ctx{
+  color:var(--dim);
+  font-size:10.5px;
+}
+.price-none{ color:var(--dim); }
+
+/* ==========================================================================
+   7. 每日趋势
+   ========================================================================== */
+.trend-panel{ margin-bottom:16px; }
+.trend-svg{ width:100%; height:auto; display:block; overflow:visible; }
+.trend-svg .axis-line{ stroke:#252a34; stroke-width:1; stroke-dasharray:3 5; }
+.trend-svg .axis-text{ fill:#5f6878; font-size:10.5px; font-family:var(--sans); }
+.trend-svg .val-text{ fill:#9aa4b6; font-size:10.5px; font-family:var(--mono); }
+.trend-svg .val-text.is-focus{ fill:var(--green); }
+.trend-svg .bar-rect{
+  transition:opacity .13s ease, filter .13s ease;
+  cursor:default;
+}
+.trend-svg .bar-rect:hover{ opacity:.86; filter:drop-shadow(0 0 8px rgba(56,189,248,.45)); }
+.trend-empty{
+  padding:44px 0;
+  text-align:center;
+  color:var(--dim);
+  font-size:12.5px;
+}
+
+/* ==========================================================================
+   8. 额度明细
+   ========================================================================== */
+.quota-panel{ margin-bottom:16px; }
+.quota-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:14px;
+}
+.q-tile{
+  padding:13px 14px 14px;
+  background:var(--card-2);
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius-sm);
+}
+.q-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:9px;
+}
+.q-name{
+  font-size:12px;
+  color:var(--text-2);
+  font-weight:600;
+  letter-spacing:.2px;
+}
+.q-tag{
+  margin-left:auto;
+  font-size:10.5px;
+  padding:1px 7px;
+  border-radius:999px;
+  color:var(--muted);
+  border:1px solid var(--line);
+  background:#1a1e26;
+  white-space:nowrap;
+}
+.q-tag.ok{ color:var(--green); border-color:rgba(74,222,128,.32); background:rgba(74,222,128,.08); }
+.q-tag.warn{ color:var(--amber); border-color:rgba(251,191,36,.32); background:rgba(251,191,36,.08); }
+
+.q-value{
+  font-family:var(--mono);
+  font-size:17px;
+  font-weight:600;
+  color:var(--text);
+  letter-spacing:-.2px;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.q-value .q-of{
+  font-size:11.5px;
+  color:var(--dim);
+  font-weight:500;
+}
+.q-exempt{
+  font-family:var(--sans);
+  font-size:14px;
+  color:var(--green);
+  letter-spacing:0;
+}
+.q-note{
+  margin-top:9px;
+  font-size:11px;
+  color:var(--dim);
+  line-height:1.5;
+}
+.q-note b{ color:var(--muted); font-weight:500; }
+
+/* ==========================================================================
+   9. 最近调用明细
+   ========================================================================== */
+.calls-panel{ margin-bottom:6px; }
+.filters{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-left:auto;
+  flex-wrap:wrap;
+}
+.field{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.field .f-ico{
+  position:absolute;
+  left:9px;
+  width:13px; height:13px;
+  color:var(--dim);
+  pointer-events:none;
+}
+.input, .select{
+  height:30px;
+  border-radius:8px;
+  border:1px solid #2a313c;
+  background:#14171d;
+  color:var(--text);
+  font-size:12.5px;
+  font-family:inherit;
+  padding:0 10px;
+  transition:border-color .15s ease, background .15s ease;
+}
+.input{ padding-left:28px; width:200px; }
+.input::placeholder{ color:#5a6373; }
+.input:focus, .select:focus{ outline:none; border-color:#3d5568; background:#171b22; }
+.select{
+  padding-right:26px;
+  appearance:none;
+  cursor:pointer;
+  max-width:190px;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5 6 8.5l4-4' fill='none' stroke='%238b94a7' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 8px center;
+  background-size:11px;
+}
+
+.calls-meta{
+  font-size:11.5px;
+  color:var(--dim);
+  margin-left:auto;
+  white-space:nowrap;
+}
+
+.calls-scroll{ max-height:640px; overflow-y:auto; }
+.calls-scroll thead th{ background:var(--card); }
+
+td.c-time{ font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+td.c-cost{ font-family:var(--mono); }
+.cost-free{
+  display:inline-block;
+  font-size:10.5px;
+  padding:1px 7px;
+  border-radius:999px;
+  color:var(--green);
+  background:rgba(74,222,128,.10);
+  border:1px solid rgba(74,222,128,.26);
+  font-family:var(--sans);
+}
+tr.is-fail td{ background:rgba(248,113,113,.055); }
+tr.is-fail:hover td{ background:rgba(248,113,113,.10); }
+tr.is-fail td.c-model-name{ color:var(--red); }
+
+.chip-status{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  padding:1px 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#1a1e26;
+  color:var(--muted);
+  font-family:var(--mono);
+  white-space:nowrap;
+}
+.chip-status .dot{
+  width:5px; height:5px; border-radius:50%;
+  background:currentColor;
+}
+.chip-status.ok{ color:var(--green); border-color:rgba(74,222,128,.28); background:rgba(74,222,128,.08); }
+.chip-status.fail{ color:var(--red); border-color:rgba(248,113,113,.30); background:rgba(248,113,113,.09); }
+
+.calls-foot{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:14px 0 2px;
+}
+.btn-more{
+  height:31px;
+  padding:0 18px;
+  border-radius:8px;
+  border:1px solid #2c3542;
+  background:#1a1f27;
+  color:var(--text-2);
+  font-size:12.5px;
+  cursor:pointer;
+  transition:border-color .15s ease, color .15s ease, background .15s ease;
+}
+.btn-more:hover{ border-color:#3b4a5c; color:var(--text); background:#1d242d; }
+.btn-more:disabled{ opacity:.5; cursor:default; }
+
+.empty-row td{
+  text-align:center;
+  color:var(--dim);
+  padding:26px 10px !important;
+  font-size:12.5px;
+}
+
+/* ==========================================================================
+   10. 空状态 / 骨架
+   ========================================================================== */
+.empty-state{
+  margin:52px auto 40px;
+  max-width:560px;
+  padding:38px 32px 34px;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+}
+.empty-ico{ width:52px; height:52px; opacity:.9; margin-bottom:6px; }
+.empty-state h2{
+  font-size:17px;
+  margin:14px 0 8px;
+  letter-spacing:.2px;
+}
+.empty-state p{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.75;
+}
+.empty-state code{
+  color:var(--blue);
+  background:rgba(56,189,248,.09);
+  border:1px solid rgba(56,189,248,.18);
+  border-radius:5px;
+  padding:1px 6px;
+}
+.empty-detail{
+  margin-top:14px;
+  font-size:11.5px;
+  color:var(--dim);
+  font-family:var(--mono);
+  word-break:break-all;
+  min-height:1px;
+}
+.empty-actions{ margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+/* ==========================================================================
+   11. Toast
+   ========================================================================== */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:26px;
+  transform:translate(-50%, 14px);
+  z-index:60;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  max-width:min(560px, calc(100vw - 40px));
+  padding:10px 16px;
+  border-radius:10px;
+  font-size:12.5px;
+  color:var(--text);
+  background:#1d232c;
+  border:1px solid #2f3a47;
+  box-shadow:0 20px 50px -22px rgba(0,0,0,.95);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+.toast.ok{ border-color:rgba(74,222,128,.35); }
+.toast.ok .t-mark{ color:var(--green); }
+.toast.err{ border-color:rgba(248,113,113,.38); }
+.toast.err .t-mark{ color:var(--red); }
+.toast .t-mark{ font-family:var(--mono); font-weight:700; }
+
+/* ==========================================================================
+   12. 页脚
+   ========================================================================== */
+.foot{
+  margin-top:20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:11.5px;
+  color:var(--dim);
+  border-top:1px solid var(--line-soft);
+  padding-top:14px;
+}
+.foot .dot-sep{ width:3px; height:3px; border-radius:50%; background:#39414f; }
+.foot .mono{ font-family:var(--mono); }
+
+/* ==========================================================================
+   13. 响应式
+   ========================================================================== */
+@media (max-width:1180px){
+  .models-body{ grid-template-columns:230px minmax(0,1fr); }
+  .quota-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width:960px){
+  .cards{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .models-body{ grid-template-columns:1fr; }
+  .donut-wrap{ max-width:230px; }
+  .top-meta{ order:3; width:100%; margin-left:0; }
+  .topbar{ flex-wrap:wrap; }
+}
+@media (max-width:640px){
+  .app{ padding:0 14px 34px; }
+  .cards{ grid-template-columns:1fr; }
+  .quota-grid{ grid-template-columns:1fr; }
+  .card-value{ font-size:23px; }
+  .filters{ width:100%; margin-left:0; }
+  .input{ width:100%; }
+  .select{ max-width:none; flex:1 1 auto; }
+  .field{ flex:1 1 auto; }
+  .calls-meta{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ====================== 顶部栏 ====================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.6l1.9 4.2 4.6.5-3.4 3.1.9 4.5L12 13l-4 1.9.9-4.5L5.5 7.3l4.6-.5L12 2.6z"
+                fill="url(#lg1)" opacity=".9"/>
+          <circle cx="12" cy="18.4" r="1.35" fill="#38bdf8"/>
+          <circle cx="5.6" cy="19.6" r="1" fill="#4ade80" opacity=".8"/>
+          <circle cx="18.4" cy="19.6" r="1" fill="#4ade80" opacity=".8"/>
+          <defs>
+            <linearGradient id="lg1" x1="5" y1="3" x2="19" y2="15" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4ade80"/><stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Cancri 用量总览</h1>
+        <p class="brand-sub">本地采集 · 只读展示</p>
+      </div>
+    </div>
+
+    <div class="top-meta">
+      <span class="badge badge-plan" id="planBadge">
+        <span class="badge-dot"></span><span id="planBadgeText">—</span>
+      </span>
+      <span class="meta-item" id="expireMeta">
+        <svg class="meta-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2" y="3.2" width="12" height="10.6" rx="2" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M2 6.6h12M5.4 2v2.2M10.6 2v2.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span id="expireText">到期日 —</span>
+      </span>
+      <span class="meta-sep"></span>
+      <span class="meta-item">
+        <svg class="meta-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 4.6V8l2.4 1.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span id="collectedText">最后采集 —</span>
+      </span>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn-refresh" id="refreshBtn" title="调用 POST /api/refresh 重新采集一次">
+        <svg class="btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M16.2 8.4A6.3 6.3 0 0 0 5.1 6.2M3.8 11.6a6.3 6.3 0 0 0 11.1 2.2"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16.6 4.4v4.2h-4.2M3.4 15.6v-4.2h4.2"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="refreshLabel">刷新</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================== 空状态 ====================== -->
+  <section class="empty-state hidden" id="emptyState">
+    <svg class="empty-ico" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="7" y="10" width="34" height="24" rx="4" stroke="#3b4553" stroke-width="1.6"/>
+      <path d="M16 22h7M16 27h12M27 22h5" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round" opacity=".95"/>
+      <circle cx="33.5" cy="34" r="6.5" fill="#171a21" stroke="#38bdf8" stroke-width="1.6"/>
+      <path d="M33.5 31v3.2M33.5 37.1v.1" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <h2>还没有数据，请先双击 启动.bat 采集一次</h2>
+    <p>
+      页面会读取同目录下的 <code>data/summary.json</code>。<br>
+      先运行一次采集器，再点下面的「重新检查」，或直接点右上角「刷新」。
+    </p>
+    <div class="empty-detail" id="emptyDetail"></div>
+    <div class="empty-actions">
+      <button type="button" class="btn-refresh" id="emptyRetry">
+        <svg class="btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M16.2 8.4A6.3 6.3 0 0 0 5.1 6.2M3.8 11.6a6.3 6.3 0 0 0 11.1 2.2"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M16.6 4.4v4.2h-4.2M3.4 15.6v-4.2h4.2"
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>重新检查数据</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ====================== 主体内容 ====================== -->
+  <div id="content" class="hidden">
+
+    <!-- 概览 4 卡 -->
+    <section class="cards" aria-label="概览">
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label">套餐额度</span>
+          <svg class="card-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.4 5.4h11.2M2.4 5.4A1.4 1.4 0 0 1 3.8 4h8.4a1.4 1.4 0 0 1 1.4 1.4v5.2a1.4 1.4 0 0 1-1.4 1.4H3.8a1.4 1.4 0 0 1-1.4-1.4V5.4z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M11 9.2h1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-value" id="planValue">—</div>
+        <div class="bar"><div class="bar-fill" id="planBar"></div></div>
+        <div class="card-foot" id="planFoot"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label">钱包余额</span>
+          <svg class="card-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2.2" y="4.2" width="11.6" height="8.6" rx="2" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M2.2 6.8h11.6M10.6 9.4h1.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-value" id="walletValue">—</div>
+        <div class="bar"><div class="bar-fill accent-blue" id="walletBar"></div></div>
+        <div class="card-foot" id="walletFoot"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label">累计 Token</span>
+          <svg class="card-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 11.6V8.4M6.4 11.6V5.2M9.8 11.6V7M13.2 11.6V3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-value" id="tokenValue">—</div>
+        <div class="bar"><div class="bar-fill accent-violet" id="tokenBar"></div></div>
+        <div class="card-foot" id="tokenFoot"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label">调用次数</span>
+          <svg class="card-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.4 3.4h9.2v9.2H3.4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M6 6.4h4M6 9.2h2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="card-value" id="callValue">—</div>
+        <div class="bar"><div class="bar-fill" id="callBar"></div></div>
+        <div class="card-foot" id="callFoot"></div>
+      </div>
+
+    </section>
+
+    <!-- 模型占比 -->
+    <section class="panel models-panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="tick"></span>模型占比</div>
+        <span class="panel-sub" id="modelsSub">按 Token 排序</span>
+        <div class="spacer"></div>
+        <span class="panel-sub" id="modelsNote"></span>
+      </div>
+      <div class="panel-body">
+        <div class="models-body">
+
+          <div>
+            <div class="donut-wrap">
+              <svg id="donutSvg" viewBox="0 0 200 200" role="img" aria-label="模型 Token 占比环形图">
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#20252e" stroke-width="20"></circle>
+                <g id="donutSlices" transform="rotate(-90 100 100)"></g>
+              </svg>
+              <div class="donut-center">
+                <div class="dc-label">Models</div>
+                <div class="dc-value" id="donutTotal">—</div>
+                <div class="dc-sub" id="donutCount">—</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="grid" id="modelsTable">
+              <thead>
+                <tr>
+                  <th>模型</th>
+                  <th class="t-right">调用</th>
+                  <th class="t-right">Token</th>
+                  <th>占比</th>
+                  <th>单价</th>
+                  <th class="t-right" id="ledgerCostHead">近 N 条费用</th>
+                </tr>
+              </thead>
+              <tbody id="modelsBody"></tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 每日趋势 -->
+    <section class="panel trend-panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="tick"></span>每日趋势</div>
+        <span class="panel-sub" id="trendSub">Token 消耗</span>
+        <div class="spacer"></div>
+        <span class="panel-sub" id="trendPeak"></span>
+      </div>
+      <div class="panel-body">
+        <div id="trendHost"></div>
+      </div>
+    </section>
+
+    <!-- 额度明细 -->
+    <section class="panel quota-panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="tick"></span>额度明细</div>
+        <span class="panel-sub" id="quotaSub"></span>
+      </div>
+      <div class="panel-body">
+        <div class="quota-grid">
+
+          <div class="q-tile">
+            <div class="q-head">
+              <span class="q-name">免费共享池</span>
+              <span class="q-tag" id="freePoolTag">—</span>
+            </div>
+            <div class="q-value" id="freePoolValue">—</div>
+            <div class="bar"><div class="bar-fill accent-blue" id="freePoolBar"></div></div>
+            <div class="q-note" id="freePoolNote"></div>
+          </div>
+
+          <div class="q-tile">
+            <div class="q-head">
+              <span class="q-name">每日试用次数</span>
+              <span class="q-tag" id="dailyTag">—</span>
+            </div>
+            <div class="q-value" id="dailyValue">—</div>
+            <div class="bar"><div class="bar-fill" id="dailyBar"></div></div>
+            <div class="q-note" id="dailyNote"></div>
+          </div>
+
+          <div class="q-tile">
+            <div class="q-head">
+              <span class="q-name">免费模型池</span>
+              <span class="q-tag" id="freeTierTag">—</span>
+            </div>
+            <div class="q-value" id="freeTierValue">—</div>
+            <div class="bar"><div class="bar-fill accent-violet" id="freeTierBar"></div></div>
+            <div class="q-note" id="freeTierNote"></div>
+          </div>
+
+          <div class="q-tile">
+            <div class="q-head">
+              <span class="q-name">账户与计费</span>
+              <span class="q-tag" id="monthlyTag">—</span>
+            </div>
+            <div class="q-value" id="monthlyValue">—</div>
+            <div class="bar"><div class="bar-fill accent-blue" id="monthlyBar"></div></div>
+            <div class="q-note" id="monthlyNote"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 最近调用 -->
+    <section class="panel calls-panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="tick"></span>最近调用明细</div>
+        <span class="panel-sub" id="callsSub"></span>
+        <div class="filters">
+          <div class="field">
+            <svg class="f-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M10.2 10.2 13.4 13.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <input class="input" id="callSearch" type="search" placeholder="搜索模型 / 状态 / call id" autocomplete="off">
+          </div>
+          <select class="select" id="modelFilter" aria-label="按模型过滤">
+            <option value="">全部模型</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body" style="padding-top:8px;">
+        <div class="table-wrap calls-scroll">
+          <table class="grid" id="callsTable">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>模型</th>
+                <th class="t-right">输入</th>
+                <th class="t-right">输出</th>
+                <th class="t-right">缓存</th>
+                <th class="t-right">费用</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="callsBody"></tbody>
+          </table>
+        </div>
+        <div class="calls-foot">
+          <span class="calls-meta" id="callsCount"></span>
+          <button type="button" class="btn-more" id="showMoreBtn">显示更多</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ====================== 页脚 ====================== -->
+  <footer class="foot">
+    <span>数据来自 Cancri 本地采集器 <span class="mono" id="footEngine">cancri-gateway</span></span>
+    <span class="dot-sep"></span>
+    <span class="mono" id="footGenerated">—</span>
+    <span class="dot-sep"></span>
+    <span id="footEndpoints">—</span>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="t-mark" id="toastMark">i</span>
+  <span id="toastText"></span>
+</div>
+
+<script>
+/* ============================================================================
+ * Cancri 用量总览 —— 单文件前端逻辑
+ *
+ * 数据来源：fetch("data/summary.json")（同目录数据文件）
+ * 刷新动作：POST /api/refresh（由 server.mjs 提供），成功后重新读取数据
+ * 所有字段都做兜底：缺字段 → 显示「—」，绝不抛错、绝不白屏
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------------------
+   * 0. 常量
+   * ------------------------------------------------------------------------ */
+  const DATA_URL = 'data/summary.json';
+  const REFRESH_URL = '/api/refresh';
+  const PAGE_STEP = 30;                                   // 每次「显示更多」追加行数
+  const PALETTE = [                                       // 环形图 / 图例配色
+    '#4ade80', '#38bdf8', '#a78bfa', '#fbbf24',
+    '#f472b6', '#2dd4bf', '#60a5fa', '#fb923c',
+    '#c084fc', '#94a3b8'
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* 运行态 */
+  const S = {
+    data: null,             // 最近一次加载的 summary.json
+    callsShown: PAGE_STEP,  // 明细表已显示行数
+    filterModel: '',
+    search: '',
+    modelColor: {},         // model id -> 颜色
+    busy: false
+  };
+
+  /* ---------------------------------------------------------------------------
+   * 1. 小工具
+   * ------------------------------------------------------------------------ */
+  const $ = (sel) => document.querySelector(sel);
+  const byId = (id) => document.getElementById(id);
+
+  /** 数字兜底：非有限数一律回退到 fallback */
+  function nv(v, fallback) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : (fallback === undefined ? 0 : fallback);
+  }
+
+  /** 0..1 的比例，超出范围钳制 */
+  function clamp01(v) {
+    const n = nv(v, 0);
+    return n < 0 ? 0 : (n > 1 ? 1 : n);
+  }
+
+  /** 向下截断到固定小数位（和示例口径一致：77751 → 7.7万、127934929 → 127.93M） */
+  function truncFixed(x, digits) {
+    const f = Math.pow(10, digits);
+    const rounded = Math.floor(Math.abs(x) * f + 1e-9) / f;
+    return (x < 0 ? -rounded : rounded).toFixed(digits);
+  }
+
+  /** Token 自适应格式化：B / M / 万 / K */
+  function fmtTokens(v) {
+    const n = nv(v, 0);
+    if (n === 0) return '0';
+    const a = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (a >= 1e9) return sign + truncFixed(a / 1e9, 2) + 'B';
+    if (a >= 1e6) return sign + truncFixed(a / 1e6, 2) + 'M';
+    if (a >= 1e4) return sign + truncFixed(a / 1e4, 1) + '万';
+    if (a >= 1e3) return sign + truncFixed(a / 1e3, 1) + 'K';
+    return sign + String(Math.round(a));
+  }
+
+  /** 千分位 */
+  function groupInt(str) {
+    return String(str).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /** 金额：¥ + 2 位小数；绝对值小于 0.01 时用 4 位 */
+  function fmtMoney(v, opts) {
+    const o = opts || {};
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '—';
+    const a = Math.abs(n);
+    const digits = a !== 0 && a < 0.01 ? 4 : 2;
+    let s = n.toFixed(digits);
+    const neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    const parts = s.split('.');
+    const intPart = groupInt(parts[0]);
+    const out = digits > 0 ? intPart + '.' + parts[1] : intPart;
+    return (neg ? '-' : '') + (o.symbol === false ? '' : '¥') + out;
+  }
+
+  /** 0..1 → "20.3%" */
+  function fmtPct(v, digits) {
+    return (clamp01(v) * 100).toFixed(digits === undefined ? 1 : digits) + '%';
+  }
+
+  /** 原始数字百分比（不看范围，例如 price.cachedRatio） */
+  function fmtRawPct(v, digits) {
+    const n = nv(v, 0);
+    return (n * 100).toFixed(digits === undefined ? 0 : digits) + '%';
+  }
+
+  /** 日期时间：YYYY-MM-DD HH:mm */
+  function fmtDateTime(input, withTime) {
+    const d = toDate(input);
+    if (!d) return '—';
+    const p = (x) => String(x).padStart(2, '0');
+    const date = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    if (withTime === false) return date;
+    return date + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /** 仅日期 */
+  function fmtDay(input) {
+    const d = toDate(input);
+    if (!d) return '—';
+    const p = (x) => String(x).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  function toDate(input) {
+    if (input === null || input === undefined || input === '') return null;
+    if (typeof input === 'number') {
+      const d = new Date(input);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    const d = new Date(String(input));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  /** 相对时间：刚刚 / 3 分钟前 / 2 小时前 */
+  function fmtRelative(input) {
+    const d = toDate(input);
+    if (!d) return '—';
+    const diff = Date.now() - d.getTime();
+    if (diff < 0) return '刚刚';
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '刚刚';
+    if (min < 60) return min + ' 分钟前';
+    const hour = Math.floor(min / 60);
+    if (hour < 24) return hour + ' 小时前';
+    const day = Math.floor(hour / 24);
+    if (day < 30) return day + ' 天前';
+    return fmtDay(d);
+  }
+
+  /** 调用时间：今天只显示时分秒，其它天显示 月-日 时:分 */
+  function fmtCallTime(rec) {
+    const d = toDate(nv(rec && rec.ts, NaN) || (rec && rec.at));
+    if (!d) return '—';
+    const p = (x) => String(x).padStart(2, '0');
+    const now = new Date();
+    const sameDay = d.getFullYear() === now.getFullYear()
+      && d.getMonth() === now.getMonth()
+      && d.getDate() === now.getDate();
+    if (sameDay) return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /** HTML 转义（表格里拼字符串用） */
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /** 安全取值链：get(obj, 'a.b.c', fallback) */
+  function get(obj, path, fallback) {
+    let cur = obj;
+    const keys = String(path).split('.');
+    for (let i = 0; i < keys.length; i++) {
+      if (cur === null || cur === undefined || typeof cur !== 'object') return fallback;
+      cur = cur[keys[i]];
+    }
+    return cur === null || cur === undefined ? fallback : cur;
+  }
+
+  /** 每个渲染步骤独立思考：单块坏掉不影响其它块 */
+  function step(name, fn) {
+    try {
+      fn();
+    } catch (err) {
+      if (window.console && console.warn) console.warn('[dashboard] 渲染 ' + name + ' 出错：', err);
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 2. Toast 提示
+   * ------------------------------------------------------------------------ */
+  let toastTimer = null;
+  function toast(msg, kind) {
+    const el = byId('toast');
+    const mark = byId('toastMark');
+    if (!el) return;
+    el.classList.remove('ok', 'err');
+    if (kind === 'ok') el.classList.add('ok');
+    if (kind === 'err') el.classList.add('err');
+    el.classList.add('show');
+    mark.textContent = kind === 'err' ? '!' : (kind === 'ok' ? '✓' : 'i');
+    byId('toastText').textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, kind === 'err' ? 6000 : 3200);
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 3. 数据加载 / 空状态
+   * ------------------------------------------------------------------------ */
+  function setEmpty(detail) {
+    byId('content').classList.add('hidden');
+    byId('emptyState').classList.remove('hidden');
+    byId('emptyDetail').textContent = detail ? String(detail) : '';
+    layBrandFallback();
+  }
+
+  function setContent() {
+    byId('emptyState').classList.add('hidden');
+    byId('content').classList.remove('hidden');
+  }
+
+  /** 没有数据时，顶部栏也不要留一串「—」，给个中性文案 */
+  function layBrandFallback() {
+    byId('planBadgeText').textContent = '未采集';
+    byId('planBadge').classList.add('is-free');
+    byId('expireText').textContent = '到期日 —';
+    byId('collectedText').textContent = '最后采集 —';
+    byId('footGenerated').textContent = '—';
+    byId('footEndpoints').textContent = '等待采集器输出';
+  }
+
+  /** 读取 data/summary.json（带时间戳防缓存） */
+  async function loadData(options) {
+    const o = options || {};
+    try {
+      const res = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!json || typeof json !== 'object') throw new Error('数据结构异常');
+      S.data = json;
+      S.callsShown = PAGE_STEP;
+      setContent();
+      renderAll();
+      if (o.toastOk) toast('数据已更新 · ' + fmtRelative(json.generatedAt), 'ok');
+      return true;
+    } catch (err) {
+      S.data = null;
+      const msg = err && err.message ? err.message : String(err);
+      setEmpty('读取 ' + DATA_URL + ' 失败：' + msg);
+      if (o.toastErr) toast('读取数据失败：' + msg, 'err');
+      return false;
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 4. 顶部栏渲染
+   * ------------------------------------------------------------------------ */
+  function renderTopbar() {
+    const d = S.data || {};
+    const acc = d.account || {};
+    const planName = acc.plan_name || acc.plan_code || acc.tier || '未知套餐';
+    const active = acc.plan_active !== false;
+
+    const badge = byId('planBadge');
+    byId('planBadgeText').textContent = String(planName).toUpperCase() === String(planName)
+      ? planName
+      : planName;
+    badge.classList.toggle('is-free', !active || String(acc.tier || '').toLowerCase() === 'free');
+    badge.title = 'tier=' + (acc.tier || '—')
+      + ' · plan_code=' + (acc.plan_code || '—')
+      + ' · billing=' + (acc.billing_mode || '—')
+      + ' · ' + (active ? '有效' : '已失效');
+
+    // 到期日 + 剩余天数
+    const days = acc.days_remaining;
+    const exp = acc.expires_at;
+    let expTxt = '到期日 —';
+    if (exp) {
+      const dayStr = fmtDay(exp);
+      expTxt = '到期 ' + dayStr;
+      if (Number.isFinite(Number(days))) expTxt += ' · 剩余 ' + Number(days) + ' 天';
+    } else if (Number.isFinite(Number(days))) {
+      expTxt = '剩余 ' + Number(days) + ' 天';
+    }
+    byId('expireText').textContent = expTxt;
+
+    // 最后采集时间
+    const gen = d.generatedAt;
+    byId('collectedText').textContent = gen
+      ? '最后采集 ' + fmtRelative(gen) + '（' + fmtDateTime(gen) + '）'
+      : '最后采集 —';
+    byId('collectedText').parentNode.title = gen ? String(gen) : '';
+
+    // 页脚
+    byId('footEngine').textContent = get(d, 'source.engine', 'cancri-gateway');
+    byId('footGenerated').textContent = gen ? '采集于 ' + fmtDateTime(gen) : '—';
+    const endpoints = Array.isArray(get(d, 'source.endpoints', null)) ? d.source.endpoints.length : 0;
+    byId('footEndpoints').textContent = endpoints ? ('端点 ' + endpoints + ' 个') : '—';
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 5. 概览 4 卡
+   * ------------------------------------------------------------------------ */
+  function setBar(el, ratio, forceClass) {
+    if (!el) return;
+    const r = clamp01(ratio);
+    el.style.width = (r * 100).toFixed(2) + '%';
+    el.classList.remove('warn', 'hot');
+    if (forceClass) el.classList.add(forceClass);
+    else if (r >= 0.95) el.classList.add('hot');
+    else if (r >= 0.8) el.classList.add('warn');
+  }
+
+  function renderCards() {
+    const d = S.data || {};
+    const q = d.quota || {};
+    const plan = q.plan || {};
+    const wallet = q.wallet || {};
+    const totals = d.totals || {};
+    const ledger = d.ledger || {};
+
+    /* --- 5.1 套餐额度 --- */
+    const pctPlan = nv(plan.percent, 0) > 0
+      ? clamp01(plan.percent)
+      : (nv(plan.allowanceCny, 0) > 0 ? clamp01(nv(plan.usedCny, 0) / nv(plan.allowanceCny, 1)) : 0);
+    const planValEl = byId('planValue');
+    planValEl.textContent = fmtMoney(plan.remainingCny);
+    const unit = document.createElement('span');
+    unit.className = 'unit';
+    unit.textContent = '/ 共 ' + fmtMoney(plan.allowanceCny);
+    planValEl.appendChild(unit);
+    planValEl.classList.toggle('is-bad', pctPlan >= 0.95);
+    planValEl.classList.toggle('is-warn', pctPlan >= 0.8 && pctPlan < 0.95);
+    setBar(byId('planBar'), pctPlan);
+    byId('planFoot').innerHTML =
+      '<span class="kv"><span class="k">已用</span> <span class="v">' + esc(fmtMoney(plan.usedCny)) + '</span></span>' +
+      '<span class="kv"><span class="k">占比</span> <span class="v ' + (pctPlan >= 0.8 ? 'v-warn' : '') + '">' + fmtPct(pctPlan) + '</span></span>' +
+      (plan.periodEnd
+        ? '<span class="kv"><span class="k">周期至</span> <span class="v">' + esc(fmtDay(plan.periodEnd)) + '</span></span>'
+        : '');
+
+    /* --- 5.2 钱包 --- */
+    const balance = nv(wallet.balanceCny, 0);
+    const debt = nv(wallet.debtCny, 0);
+    const recharge = nv(wallet.rechargeCny, 0);
+    const walletValEl = byId('walletValue');
+    walletValEl.textContent = fmtMoney(balance);
+    walletValEl.classList.toggle('is-bad', debt > 0);
+    // 钱包进度条：余额相对累计充值（只做观感刻度）
+    setBar(byId('walletBar'), recharge > 0 ? clamp01(balance / recharge) : (balance > 0 ? 1 : 0), 'accent-blue');
+    byId('walletFoot').innerHTML =
+      '<span class="kv"><span class="k">充值</span> <span class="v">' + esc(fmtMoney(recharge)) + '</span></span>' +
+      '<span class="kv"><span class="k">欠费</span> <span class="v ' + (debt > 0 ? 'v-warn' : '') + '">' + esc(fmtMoney(debt)) + '</span></span>' +
+      '<span class="kv"><span class="k">模式</span> <span class="v">' + esc(get(d, 'account.billing_mode', '—')) + '</span></span>';
+
+    /* --- 5.3 累计 Token --- */
+    const total = nv(totals.total, 0);
+    const tIn = nv(totals.in, 0);
+    const tOut = nv(totals.out, 0);
+    const tCached = nv(totals.cached, 0);
+    const cacheRate = nv(totals.cacheRate, tIn > 0 ? tCached / tIn : 0);
+    const tokenValEl = byId('tokenValue');
+    tokenValEl.textContent = fmtTokens(total);
+    const unitT = document.createElement('span');
+    unitT.className = 'unit';
+    unitT.textContent = 'tokens';
+    tokenValEl.appendChild(unitT);
+    // 进度条用缓存率做视觉刻度（缓存命中越高越绿）
+    setBar(byId('tokenBar'), clamp01(cacheRate), 'accent-violet');
+    byId('tokenFoot').innerHTML =
+      '<span class="kv"><span class="k">输入</span> <span class="v">' + esc(fmtTokens(tIn)) + '</span></span>' +
+      '<span class="kv"><span class="k">输出</span> <span class="v">' + esc(fmtTokens(tOut)) + '</span></span>' +
+      '<span class="kv"><span class="k">缓存</span> <span class="v">' + esc(fmtTokens(tCached)) + '</span></span>' +
+      '<span class="kv"><span class="k">缓存率</span> <span class="v v-ok">' + fmtPct(cacheRate) + '</span></span>';
+
+    /* --- 5.4 调用次数 --- */
+    const calls = nv(totals.calls, 0);
+    const ledgerCount = nv(ledger.count, 0);
+    const failures = nv(ledger.failures, 0);
+    const callValEl = byId('callValue');
+    callValEl.textContent = groupInt(calls);
+    const unitC = document.createElement('span');
+    unitC.className = 'unit';
+    unitC.textContent = '次';
+    callValEl.appendChild(unitC);
+    callValEl.classList.toggle('is-warn', failures > 0);
+    // 进度条表示失败占比（0 = 全绿）
+    setBar(byId('callBar'), calls > 0 ? clamp01(failures / calls) : 0, '');
+    byId('callFoot').innerHTML =
+      '<span class="kv"><span class="k">近 ' + esc(String(ledgerCount)) + ' 条</span> <span class="v">' + esc(fmtMoney(ledger.costCny)) + '</span></span>' +
+      '<span class="kv"><span class="k">失败</span> <span class="v ' + (failures > 0 ? 'v-warn' : 'v-ok') + '">' + groupInt(failures) + '</span></span>' +
+      (ledger.lastAt
+        ? '<span class="kv"><span class="k">最近</span> <span class="v">' + esc(fmtRelative(ledger.lastAt)) + '</span></span>'
+        : '');
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 6. 模型占比（环形图 + 表格）
+   * ------------------------------------------------------------------------ */
+  /** 给每个模型分配颜色（按原数组顺序，保证表格/图例/明细一致） */
+  function buildModelColors(models) {
+    S.modelColor = {};
+    (models || []).forEach(function (m, i) {
+      if (m && m.id) S.modelColor[m.id] = PALETTE[i % PALETTE.length];
+    });
+  }
+  function colorOf(modelId) {
+    return S.modelColor[modelId] || '#6b7787';
+  }
+
+  function renderModels() {
+    const d = S.data || {};
+    const rawModels = Array.isArray(d.models) ? d.models.filter(Boolean) : [];
+    // 防御性排序：Token 降序（同 token 时调用多者在前）
+    const models = rawModels.slice().sort(function (a, b) {
+      const dt = nv(b.tokens, 0) - nv(a.tokens, 0);
+      return dt !== 0 ? dt : nv(b.calls, 0) - nv(a.calls, 0);
+    });
+    buildModelColors(models);
+
+    const totalTokens = models.reduce(function (s, m) { return s + nv(m.tokens, 0); }, 0)
+      || nv(get(d, 'totals.total', 0), 0);
+
+    /* --- 6.1 环形图 --- */
+    const R = 70;
+    const CIRC = 2 * Math.PI * R;
+    const slices = byId('donutSlices');
+    slices.innerHTML = '';
+    let acc = 0;
+    models.forEach(function (m) {
+      const share = clamp01(m.share);
+      if (share <= 0) return;
+      const len = share * CIRC;
+      const drawn = Math.max(len - 1.6, len > 1.2 ? len - 1.6 : len); // 细缝分隔，极小扇区保留可见
+      const circle = document.createElementNS(NS, 'circle');
+      circle.setAttribute('cx', '100');
+      circle.setAttribute('cy', '100');
+      circle.setAttribute('r', String(R));
+      circle.setAttribute('fill', 'none');
+      circle.setAttribute('stroke', colorOf(m.id));
+      circle.setAttribute('stroke-width', '20');
+      circle.setAttribute('stroke-dasharray', drawn.toFixed(2) + ' ' + (CIRC - drawn).toFixed(2));
+      circle.setAttribute('stroke-dashoffset', String((-acc).toFixed(2)));
+      circle.setAttribute('stroke-linecap', 'butt');
+      const t = document.createElementNS(NS, 'title');
+      t.textContent = m.id + ' · ' + fmtPct(share) + ' · ' + fmtTokens(m.tokens) + ' tokens';
+      circle.appendChild(t);
+      slices.appendChild(circle);
+      acc += len;
+    });
+
+    byId('donutTotal').textContent = fmtTokens(totalTokens);
+    const usedCount = models.filter(function (m) { return nv(m.tokens, 0) > 0; }).length;
+    byId('donutCount').textContent = usedCount + ' / ' + models.length + ' 个模型有消耗';
+    byId('modelsSub').textContent = '共 ' + models.length + ' 个模型 · 按 Token 降序';
+    byId('modelsNote').textContent = totalTokens > 0 ? ('合计 ' + fmtTokens(totalTokens) + ' tokens') : '';
+
+    /* --- 6.2 图例 --- */
+    const legend = byId('donutLegend');
+    legend.innerHTML = models.slice(0, 6).map(function (m) {
+      return '<span class="legend-item">' +
+        '<span class="swatch" style="background:' + esc(colorOf(m.id)) + '"></span>' +
+        '<span class="lg-name" title="' + esc(m.id) + '">' + esc(m.id) + '</span>' +
+        '</span>';
+    }).join('') + (models.length > 6
+      ? '<span class="legend-item"><span class="lg-name">+' + (models.length - 6) + ' 个…</span></span>'
+      : '');
+
+    /* --- 6.3 表格 --- */
+    const ledgerModels = Array.isArray(get(d, 'ledger.models', null)) ? d.ledger.models : [];
+    const ledgerCount = nv(get(d, 'ledger.count', 0), 0);
+    byId('ledgerCostHead').textContent = '近 ' + ledgerCount + ' 条费用';
+
+    const ledgerMap = {};
+    ledgerModels.forEach(function (lm) {
+      if (lm && lm.model_id) ledgerMap[lm.model_id] = lm;
+    });
+
+    const body = byId('modelsBody');
+    if (!models.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">暂无模型数据</td></tr>';
+      return;
+    }
+
+    body.innerHTML = models.map(function (m) {
+      const share = clamp01(m.share);
+      const led = ledgerMap[m.id];
+      const price = m.price;
+      let priceHtml = '<span class="price-none">—</span>';
+      if (price && (price.display || price.input !== undefined)) {
+        const label = price.display || ('输入 ' + nv(price.input, 0) + ' · 输出 ' + nv(price.output, 0) + ' ￥/M');
+        priceHtml = esc(label);
+        if (price.longContext) {
+          priceHtml += ' <span class="long-ctx" title="长上下文：输入 ' +
+            esc(String(nv(price.longContext.input, 0))) + ' · 输出 ' +
+            esc(String(nv(price.longContext.output, 0))) + ' ￥/M（≥ ' +
+            esc(String(nv(price.longContext.minInputTokens, 0))) + ' 输入 token）">+长</span>';
+        }
+      }
+      const costHtml = led
+        ? '<span class="t-num">' + esc(fmtMoney(led.cost_cny)) + '</span>'
+        : '<span class="price-none">—</span>';
+      return '<tr>' +
+        '<td><div class="model-cell">' +
+          '<span class="model-dot" style="background:' + esc(colorOf(m.id)) + '"></span>' +
+          '<span class="model-name ' + (nv(m.tokens, 0) === 0 ? 'is-zero' : '') + '" title="' + esc(m.id) + '">' + esc(m.id) + '</span>' +
+        '</div></td>' +
+        '<td class="t-right t-num">' + groupInt(nv(m.calls, 0)) + '</td>' +
+        '<td class="t-right t-num">' + esc(fmtTokens(m.tokens)) + '</td>' +
+        '<td><div class="share-cell">' +
+          '<span class="share-track"><span class="share-fill" style="width:' + (share * 100).toFixed(2) + '%;background:' + esc(colorOf(m.id)) + '"></span></span>' +
+          '<span class="share-val">' + fmtPct(share) + '</span>' +
+        '</div></td>' +
+        '<td class="price-cell">' + priceHtml + '</td>' +
+        '<td class="t-right">' + costHtml + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 7. 每日趋势（SVG 柱状图）
+   * ------------------------------------------------------------------------ */
+  function renderTrend() {
+    const d = S.data || {};
+    const days = (Array.isArray(d.days) ? d.days : []).filter(function (x) {
+      return x && x.day;
+    });
+    const host = byId('trendHost');
+
+    if (!days.length) {
+      host.innerHTML = '<div class="trend-empty">暂无每日数据（采集器还没拿到用量明细）</div>';
+      byId('trendSub').textContent = 'Token 消耗';
+      byId('trendPeak').textContent = '';
+      return;
+    }
+
+    const W = 760, H = 268;
+    const padL = 12, padR = 12, padT = 26, padB = 38;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const n = days.length;
+    const gap = n > 1 ? Math.min(26, Math.max(10, innerW / n * 0.28)) : 0;
+    const barW = (innerW - gap * (n - 1)) / n;
+
+    let max = 0;
+    days.forEach(function (x) { max = Math.max(max, nv(x.tokens, 0)); });
+    if (max <= 0) max = 1;
+
+    // 网格线（4 条）
+    let grid = '';
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + innerH * (i / 3);
+      grid += '<line class="axis-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' +
+        (W - padR) + '" y2="' + y.toFixed(1) + '"></line>';
+    }
+
+    // 柱子 + 数值 + 日期
+    let bars = '';
+    let peakIdx = 0;
+    days.forEach(function (x, i) {
+      if (nv(x.tokens, 0) > nv(days[peakIdx].tokens, 0)) peakIdx = i;
+    });
+
+    days.forEach(function (x, i) {
+      const v = nv(x.tokens, 0);
+      const ratio = v / max;
+      const h = Math.max(v > 0 ? 3 : 1.5, ratio * innerH);
+      const bx = padL + i * (barW + gap);
+      const by = padT + innerH - h;
+      const cost = nv(x.costCny, 0);
+      const tip = x.day + ' · ' + fmtTokens(v) + ' tokens · ' +
+        (cost > 0 ? '费用 ' + fmtMoney(cost) : '费用 —');
+      const label = x.day ? String(x.day).slice(5) : '';
+      bars +=
+        '<g>' +
+          '<rect class="bar-rect" x="' + bx.toFixed(2) + '" y="' + by.toFixed(2) +
+            '" width="' + barW.toFixed(2) + '" height="' + h.toFixed(2) + '" rx="3.5" ' +
+            'fill="url(#trendGrad)">' +
+            '<title>' + esc(tip) + '</title>' +
+          '</rect>' +
+          '<text class="val-text' + (i === peakIdx ? ' is-focus' : '') + '" x="' +
+            (bx + barW / 2).toFixed(2) + '" y="' + (by - 8).toFixed(2) +
+            '" text-anchor="middle">' + esc(fmtTokens(v)) + '</text>' +
+          '<text class="axis-text" x="' + (bx + barW / 2).toFixed(2) + '" y="' +
+            (padT + innerH + 22).toFixed(2) + '" text-anchor="middle">' + esc(label) + '</text>' +
+        '</g>';
+    });
+
+    host.innerHTML =
+      '<svg class="trend-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="每日 Token 趋势">' +
+        '<defs>' +
+          '<linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#38bdf8" stop-opacity=".95"></stop>' +
+            '<stop offset="0.55" stop-color="#2f9fd0" stop-opacity=".7"></stop>' +
+            '<stop offset="1" stop-color="#4ade80" stop-opacity=".35"></stop>' +
+          '</linearGradient>' +
+        '</defs>' +
+        grid + bars +
+      '</svg>';
+
+    byId('trendSub').textContent = '最近 ' + n + ' 天 Token 消耗';
+    const sum = days.reduce(function (s, x) { return s + nv(x.tokens, 0); }, 0);
+    byId('trendPeak').textContent = '区间合计 ' + fmtTokens(sum) + ' · 峰值 ' +
+      fmtTokens(nv(days[peakIdx].tokens, 0)) + '（' + esc(days[peakIdx].day) + '）';
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 8. 额度明细（4 块）
+   * ------------------------------------------------------------------------ */
+  function renderQuota() {
+    const d = S.data || {};
+    const q = d.quota || {};
+
+    /* --- 8.1 免费共享池（token） --- */
+    const fp = q.freePool || {};
+    const budget = nv(fp.budget, 0);
+    const consumed = nv(fp.consumed, 0);
+    const remaining = fp.remaining !== null && fp.remaining !== undefined
+      ? nv(fp.remaining, 0) : Math.max(budget - consumed, 0);
+    const fpRatio = nv(fp.percent, -1) >= 0
+      ? clamp01(fp.percent)
+      : (budget > 0 ? clamp01(consumed / budget) : 0);
+    byId('freePoolValue').innerHTML =
+      '<span>' + esc(fmtTokens(remaining)) + '</span>' +
+      '<span class="q-of">/ ' + esc(fmtTokens(budget)) + ' 剩余</span>';
+    setBar(byId('freePoolBar'), fpRatio, 'accent-blue');
+    const fpTag = byId('freePoolTag');
+    fpTag.textContent = fpRatio >= 0.8 ? '已用 ' + fmtPct(fpRatio) : '已用 ' + fmtPct(fpRatio);
+    fpTag.className = 'q-tag' + (fpRatio >= 0.8 ? ' warn' : '');
+    byId('freePoolNote').innerHTML =
+      '已消耗 <b>' + esc(fmtTokens(consumed)) + '</b> tokens' +
+      (fp.start || fp.end
+        ? '<br>周期 <b>' + esc(fp.start ? fmtDay(fp.start) : '—') + '</b> → <b>' +
+          esc(fp.end ? fmtDay(fp.end) : '—') + '</b>'
+        : '');
+
+    /* --- 8.2 每日试用次数（次/天，付费档模型专用） --- */
+    const dp = q.dailyPaid || {};
+    const dUsed = nv(dp.used, 0);
+    const dLimit = nv(dp.limit, 0);
+    const dRemain = dp.remaining !== null && dp.remaining !== undefined
+      ? nv(dp.remaining, 0) : Math.max(dLimit - dUsed, 0);
+    const dRatio = dLimit > 0 ? clamp01(dUsed / dLimit) : 0;
+    const fmtTimes = (n) => {
+      const v = Math.max(0, Math.round(nv(n, 0)));
+      return v.toLocaleString('zh-CN') + ' 次';
+    };
+    byId('dailyValue').innerHTML =
+      '<span>' + esc(fmtTimes(dUsed)) + '</span>' +
+      '<span class="q-of">/ ' + esc(fmtTimes(dLimit)) + '</span>';
+    setBar(byId('dailyBar'), dRatio, '');
+    const dTag = byId('dailyTag');
+    dTag.textContent = dUsed <= 0 ? '未使用' : ('已用 ' + fmtPct(dRatio));
+    dTag.className = 'q-tag' + (dUsed <= 0 ? ' ok' : (dRatio >= 0.8 ? ' warn' : ''));
+    byId('dailyNote').innerHTML =
+      '剩余 <b>' + esc(fmtTimes(dRemain)) + '</b> · 日期 <b>' + esc(dp.day || '—') + '</b>' +
+      '<br>免费模型每日试用次数，用尽后走钱包或套餐额度';
+
+    /* --- 8.3 免费模型池 --- */
+    const ft = q.freeTier || null;
+    const ftValue = byId('freeTierValue');
+    const ftTag = byId('freeTierTag');
+    const ftNote = byId('freeTierNote');
+    const ftBar = byId('freeTierBar');
+    if (!ft) {
+      ftValue.innerHTML = '<span class="q-exempt">无限制</span>';
+      ftTag.textContent = '—';
+      ftTag.className = 'q-tag';
+      ftBar.style.width = '0%';
+      ftNote.textContent = '服务端未返回免费模型池信息';
+    } else if (ft.exempt === true) {
+      ftValue.innerHTML = '<span class="q-exempt">已豁免</span>' +
+        '<span class="q-of">付费套餐不限额</span>';
+      ftTag.textContent = 'exempt';
+      ftTag.className = 'q-tag ok';
+      ftBar.style.width = '100%';
+      ftBar.classList.remove('warn', 'hot');
+      ftNote.innerHTML = '当前 tier=<b>' + esc(ft.tier || '—') +
+        '</b>，免费模型池用量不计入限额。';
+    } else {
+      const used = nv(ft.usedTokens, 0);
+      const limit = nv(ft.limitTokens, 0);
+      const remain = ft.remainingTokens !== null && ft.remainingTokens !== undefined
+        ? nv(ft.remainingTokens, 0) : Math.max(limit - used, 0);
+      const ratio = limit > 0 ? clamp01(used / limit) : 0;
+      ftValue.innerHTML =
+        '<span>' + esc(fmtTokens(used)) + '</span>' +
+        '<span class="q-of">/ ' + esc(fmtTokens(limit)) + '</span>';
+      setBar(ftBar, ratio, 'accent-violet');
+      ftTag.textContent = ratio >= 0.8 ? '即将用尽' : ('已用 ' + fmtPct(ratio));
+      ftTag.className = 'q-tag' + (ratio >= 0.8 ? ' warn' : '');
+      ftNote.innerHTML =
+        '剩余 <b>' + esc(fmtTokens(remain)) + '</b> tokens' +
+        (ft.resetsAt ? '<br>重置 <b>' + esc(fmtDateTime(ft.resetsAt)) + '</b>' : '') +
+        (ft.windowHours ? ' · 窗口 <b>' + esc(String(ft.windowHours)) + '</b> 小时' : '');
+    }
+
+    /* --- 8.4 账户与计费 --- */
+    // 说明：服务端的 monthly_* 是「微元」而非 token，直接当 token 展示会错单位，
+    // 且与「套餐额度」卡重复，因此这里改为展示账户与登录态信息（更有用且不会误导）。
+    const acc = d.account || {};
+    const maskEmail = function (v) {
+      const str = String(v || '');
+      const at = str.indexOf('@');
+      if (at <= 0) return str || '未登录';
+      const name = str.slice(0, at);
+      const head = name.slice(0, Math.min(3, name.length));
+      const tail = name.length > 6 ? name.slice(-2) : '';
+      return head + '***' + tail + str.slice(at);
+    };
+    byId('monthlyValue').innerHTML =
+      '<span class="q-mail">' + esc(maskEmail(acc.email)) + '</span>';
+    setBar(byId('monthlyBar'), 0, 'accent-blue');
+    const moTag = byId('monthlyTag');
+    const bm = String(acc.billing_mode || '').toLowerCase();
+    const bmLabel = bm === 'plan_v4' ? '套餐优先' : (bm ? bm : '—');
+    moTag.textContent = bmLabel;
+    moTag.className = 'q-tag' + (acc.plan_active === false ? ' warn' : ' ok');
+    // 登录态剩余时间（采集失败最常见的原因就是它过期）
+    let tokNote = '';
+    if (acc.token_expires_at) {
+      const ms = toDate(acc.token_expires_at);
+      if (ms) {
+        const left = Math.round((ms - Date.now()) / 60000);
+        // App 会在需要时自动续期，所以过期不报错，只作提示
+        tokNote = left > 0
+          ? '<br>登录态令牌 <b>' + esc(String(left)) + '</b> 分钟后到期（自动续期）'
+          : '<br>登录态令牌已到期（<b>App 会自动续期</b>）';
+      }
+    }
+    byId('monthlyNote').innerHTML =
+      '钱包余额 <b>' + esc(fmtMoney(nv((q.wallet || {}).balanceCny, 0))) + '</b>' +
+      (acc.plan_code ? ' · 套餐 <b>' + esc(String(acc.plan_code)) + '</b>' : '') +
+      tokNote;
+
+    byId('quotaSub').textContent = get(d, 'account.billing_mode', '') || '';
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 9. 最近调用明细
+   * ------------------------------------------------------------------------ */
+  function allCalls() {
+    return Array.isArray(get(S.data, 'calls', null)) ? S.data.calls.filter(Boolean) : [];
+  }
+
+  /** 按当前筛选条件过滤调用记录 */
+  function filteredCalls() {
+    const list = allCalls();
+    const kw = S.search.trim().toLowerCase();
+    return list.filter(function (c) {
+      if (S.filterModel && c.model_id !== S.filterModel) return false;
+      if (!kw) return true;
+      const hay = [
+        c.model_id, c.call_id, c.bucket, c.cost_tier,
+        String(c.status_code), c.failure ? '失败 fail' : 'ok 成功'
+      ].join(' ').toLowerCase();
+      return hay.indexOf(kw) >= 0;
+    });
+  }
+
+  function renderModelFilter() {
+    const sel = byId('modelFilter');
+    if (!sel) return;
+    const counts = {};
+    allCalls().forEach(function (c) {
+      const id = c.model_id || '未知';
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    const ids = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    const current = S.filterModel;
+    const opts = ['<option value="">全部模型（' + allCalls().length + ' 条）</option>'];
+    ids.forEach(function (id) {
+      opts.push('<option value="' + esc(id) + '">' + esc(id) + ' · ' + counts[id] + '</option>');
+    });
+    sel.innerHTML = opts.join('');
+    sel.value = ids.indexOf(current) >= 0 ? current : '';
+    if (sel.value !== current) S.filterModel = sel.value;
+  }
+
+  function renderCalls() {
+    const list = filteredCalls();
+    const shown = list.slice(0, S.callsShown);
+    const body = byId('callsBody');
+
+    if (!list.length) {
+      const hasAny = allCalls().length > 0;
+      body.innerHTML = '<tr class="empty-row"><td colspan="7">' +
+        (hasAny ? '当前筛选条件下没有调用记录' : '暂无调用明细（采集器只保留最近的用量明细）') +
+        '</td></tr>';
+    } else {
+      body.innerHTML = shown.map(function (c) {
+        const isFail = c.failure === true || c.ok === false;
+        const cost = nv(c.cost_cny, 0);
+        const costHtml = cost > 0
+          ? esc(fmtMoney(cost))
+          : '<span class="cost-free">免费</span>';
+        const statusClass = isFail ? 'fail' : 'ok';
+        const statusText = isFail
+          ? ('失败' + (c.status_code ? ' ' + c.status_code : ''))
+          : (c.status_code ? String(c.status_code) : 'ok');
+        return '<tr class="' + (isFail ? 'is-fail' : '') + '">' +
+          '<td class="c-time" title="' + esc(c.at || '') + '">' + esc(fmtCallTime(c)) + '</td>' +
+          '<td class="c-model-name"><div class="model-cell">' +
+            '<span class="model-dot" style="background:' + esc(colorOf(c.model_id)) + '"></span>' +
+            '<span class="model-name" style="max-width:210px" title="' +
+              esc((c.model_id || '') + ' · ' + (c.bucket || '') + ' · ' + (c.call_id || '')) + '">' +
+              esc(c.model_id || '未知') + '</span>' +
+          '</div></td>' +
+          '<td class="t-right t-num">' + esc(fmtTokens(c.tokens_in)) + '</td>' +
+          '<td class="t-right t-num">' + esc(fmtTokens(c.tokens_out)) + '</td>' +
+          '<td class="t-right t-num">' + esc(fmtTokens(c.tokens_cached)) + '</td>' +
+          '<td class="t-right c-cost">' + costHtml + '</td>' +
+          '<td><span class="chip-status ' + statusClass + '"><span class="dot"></span>' +
+            esc(statusText) + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // 计数与按钮
+    const total = allCalls().length;
+    byId('callsCount').textContent = '显示 ' + Math.min(shown.length, list.length) +
+      ' / ' + list.length + ' 条' + (list.length !== total ? '（共 ' + total + ' 条）' : '');
+    byId('callsSub').textContent = '最新在前 · 费用为 0 显示「免费」';
+
+    const moreBtn = byId('showMoreBtn');
+    const rest = list.length - shown.length;
+    if (rest > 0) {
+      moreBtn.classList.remove('hidden');
+      moreBtn.disabled = false;
+      moreBtn.textContent = '显示更多（还有 ' + rest + ' 条）';
+    } else {
+      moreBtn.classList.add('hidden');
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 10. 汇总渲染
+   * ------------------------------------------------------------------------ */
+  function renderAll() {
+    step('topbar', renderTopbar);
+    step('cards', renderCards);
+    step('models', renderModels);
+    step('trend', renderTrend);
+    step('quota', renderQuota);
+    step('modelFilter', renderModelFilter);
+    step('calls', renderCalls);
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 11. 刷新动作
+   * ------------------------------------------------------------------------ */
+  async function doRefresh() {
+    if (S.busy) return;
+    S.busy = true;
+    const btn = byId('refreshBtn');
+    const label = byId('refreshLabel');
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    label.textContent = '采集中…';
+
+    let ok = false;
+    let reason = '';
+    try {
+      const res = await fetch(REFRESH_URL, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const j = await res.json();
+          detail = (j && (j.message || j.stderr)) || '';
+        } catch (e) { /* 响应不是 JSON，忽略 */ }
+        reason = 'HTTP ' + res.status + (detail ? ' · ' + detail : '');
+        ok = false;
+      } else {
+        const j = await res.json().catch(function () { return null; });
+        if (j && j.ok === false) {
+          reason = j.message || '采集器返回失败';
+          ok = false;
+        } else {
+          ok = true;
+        }
+      }
+    } catch (err) {
+      reason = err && err.message ? err.message : String(err);
+      ok = false;
+    }
+
+    // 无论刷新成败，都尝试重新读取数据（可能已有旧数据可用）
+    await loadData({ toastOk: false });
+
+    btn.disabled = false;
+    btn.classList.remove('is-busy');
+    label.textContent = '刷新';
+    S.busy = false;
+
+    if (ok) {
+      toast('刷新成功：已重新采集并载入最新数据', 'ok');
+    } else {
+      toast('刷新失败：请确认 App 正在运行且用 启动.bat 启动', 'err');
+      if (window.console && console.warn) console.warn('[dashboard] 刷新失败：', reason);
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 12. 事件绑定
+   * ------------------------------------------------------------------------ */
+  function bindEvents() {
+    byId('refreshBtn').addEventListener('click', doRefresh);
+    byId('emptyRetry').addEventListener('click', function () {
+      loadData({ toastErr: true });
+    });
+
+    const moreBtn = byId('showMoreBtn');
+    moreBtn.addEventListener('click', function () {
+      S.callsShown += PAGE_STEP;
+      step('calls', renderCalls);
+    });
+
+    byId('modelFilter').addEventListener('change', function (e) {
+      S.filterModel = e.target.value;
+      S.callsShown = PAGE_STEP;
+      step('calls', renderCalls);
+    });
+
+    let searchTimer = null;
+    byId('callSearch').addEventListener('input', function (e) {
+      const val = e.target.value;
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () {
+        S.search = val;
+        S.callsShown = PAGE_STEP;
+        step('calls', renderCalls);
+      }, 140);
+    });
+
+    // 窗口尺寸变化时重绘 SVG（柱宽依赖固定 viewBox，这里只做节流重算，避免文字过小）
+    let resizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (!S.data) return;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        step('trend', renderTrend);
+      }, 180);
+    });
+  }
+
+  /* ---------------------------------------------------------------------------
+   * 13. 启动
+   * ------------------------------------------------------------------------ */
+  function boot() {
+    // 兜底：任何未捕获错误都不要把页面变成白屏
+    window.addEventListener('error', function (e) {
+      if (window.console && console.error) console.error('[dashboard] 未捕获错误：', e.message);
+    });
+    bindEvents();
+    loadData({ toastErr: false });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

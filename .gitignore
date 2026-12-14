@@ -1,0 +1,18 @@
+# 运行时数据（含账号邮箱、用量明细，绝不入库）
+data/
+config.json
+隐藏启动.vbs
+启动看护.vbs
+
+# 依赖
+node_modules/
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+tools/

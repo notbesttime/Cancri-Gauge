@@ -1,0 +1,15 @@
+@echo off
+setlocal
+pushd "%~dp0"
+set "NODE_EXE="
+for /f "delims=" %%i in ('where node 2^>nul') do if not defined NODE_EXE set "NODE_EXE=%%i"
+if not defined NODE_EXE if exist "%ProgramFiles%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles%\nodejs\node.exe"
+if not defined NODE_EXE goto NONODE
+"%NODE_EXE%" "%~dp0server.mjs" --port 8791
+goto END
+:NONODE
+echo   [x] Node.js not found.
+pause
+:END
+popd
+endlocal

@@ -1,0 +1,33 @@
+{
+  "name": "cancri-usage-overlay",
+  "version": "2.5.0",
+  "private": false,
+  "description": "Cancri Code 用量悬浮窗：在 App 内显示套餐额度、真实对话速率、各模型占比，支持 今天/24h/7天/30天/全部 范围切换",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "win32"
+  ],
+  "scripts": {
+    "start": "node boot.mjs",
+    "serve": "node boot.mjs --serve",
+    "watch": "node watch.mjs",
+    "inject": "node inject.mjs --persist",
+    "remove": "node inject.mjs --remove",
+    "status": "node inject.mjs --status",
+    "collect": "node collect.mjs",
+    "names": "node watch.mjs --names",
+    "doctor": "node config.mjs --doctor"
+  },
+  "keywords": [
+    "cancri",
+    "usage",
+    "overlay",
+    "tauri",
+    "webview2",
+    "cdp"
+  ]
+}
