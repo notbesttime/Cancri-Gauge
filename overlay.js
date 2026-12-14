@@ -153,6 +153,8 @@
       if (!host.style.left) return;                       // 右下角锚定，无需处理
       var r = host.getBoundingClientRect();
       var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+      // 窗口最小化时视口会缩到 100 多像素，此时不要挪动，否则会毁掉用户摆好的位置
+      if (vw < 320 || vh < 240) return;
       var nx = Math.min(r.left, vw - r.width - 6);
       var ny = Math.min(r.top, vh - r.height - 6);
       nx = Math.max(6, nx); ny = Math.max(6, ny);
@@ -622,5 +624,5 @@
   }, 30000);
   // 数据由 Node 侧推送；这里只负责在窗口尺寸变化时保持可见
   window.addEventListener('resize', function () { try { render(); } catch (e) {} });
-  window.__CAR_USAGE_OVERLAY__ = { version: '2.5.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
+  window.__CAR_USAGE_OVERLAY__ = { version: '2.5.1', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
 })();
