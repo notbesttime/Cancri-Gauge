@@ -30,12 +30,8 @@
 它会自己装好，你只需要双击 Cancri Code 图标。
 
 ```
-⚠️ 贴之前把 <仓库地址> 换成这个页面的真实地址（就是浏览器地址栏那个）。
-```
-
-```
 请帮我在本机安装「Cancri 用量悬浮窗」。这是一个给 Cancri Code 加用量悬浮窗的
-小插件，仓库地址：<仓库地址>。
+小插件，仓库地址：https://github.com/notbesttime/Cancri-Gauge-。
 
 我的目标：装完之后我只要双击 Cancri Code 图标就能自动带悬浮窗，
 不需要我自己去双击任何 .bat 文件。
@@ -76,7 +72,7 @@
 不想贴那么长，只给 AI 这一句也能跑：
 
 ```
-帮我装这个 Cancri Code 用量悬浮窗插件：把 <仓库地址> clone 下来，
+帮我装这个 Cancri Code 用量悬浮窗插件：把 https://github.com/notbesttime/Cancri-Gauge- clone 下来，
 在该目录执行 node install.mjs --yes，自检 4 项全 [OK] 就告诉我
 "把 Cancri Code 关掉重开"，装不上把报错原文发我。别用 taskkill /F 杀我的 App。
 ```
@@ -93,8 +89,8 @@
 ### 1. 下载
 
 ```
-git clone <仓库地址>
-cd cancri-usage-overlay
+git clone https://github.com/notbesttime/Cancri-Gauge-
+cd Cancri-Gauge-
 ```
 
 ### 2. 双击 `接管快捷方式.bat`
