@@ -33,13 +33,18 @@ function resolveModel(id, names) {
 }
 const NL = String.fromCharCode(10);
 
-let cache = { at: 0, turns: null };
+let cache = { at: 0, turns: null, ok: true, reason: null, format: null };
 function getTurns(force) {
   const now = Date.now();
   if (!force && cache.turns && now - cache.at < 10000) return cache.turns;
   const r = collectTurns();
-  cache = { at: now, turns: r.ok ? r.turns : [] };
+  cache = { at: now, turns: r.ok ? r.turns : [], ok: !!r.ok, reason: r.reason || null, format: r.format || null };
   return cache.turns;
+}
+/** 归档读取是否正常（读不到时界面要明说，而不是静静显示 0） */
+function archiveStatus() {
+  getTurns(false);
+  return { ok: cache.ok, reason: cache.reason, format: cache.format };
 }
 
 function readSummary() {
@@ -114,6 +119,7 @@ export function buildOverlay(range) {
     ok: true,
     range: rg,
     source,
+    archive: archiveStatus(),
     totals,
     models,
     localOnly,

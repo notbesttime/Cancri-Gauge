@@ -209,6 +209,7 @@
       }),
       byokTurns: Number(r.byokTurns || 0),
       days: r.days || [],
+      archive: r.archive || { ok: true },
       speed: r.speed || {},
       costCny: (r.cost && r.cost.cny != null) ? Number(r.cost.cny) : null,
       costCalls: (r.cost && r.cost.calls) ? Number(r.cost.calls) : 0
@@ -534,6 +535,19 @@
           '</div></div>';
       }
 
+      // 归档读取失败时明说，避免误以为"这个范围真的没用量"
+      var arc = d.archive || { ok: true };
+      if (!arc.ok && source !== 'official') {
+        var why = arc.reason === 'NO_ARCHIVE' ? '没找到 App 的对话归档'
+                : arc.reason === 'NO_ZSTD_SUPPORT' ? '当前 Node 不支持 zstd 解压（需 22.15+）'
+                : arc.reason === 'PARSE_FAIL' ? '归档解析失败'
+                : (arc.reason || '未知原因');
+        h += '<div class="sec" style="border-color:rgba(251,191,36,.45)"><div class="lbl" style="color:#fbbf24"><span>⚠ 本地归档读不到</span></div>' +
+          '<div style="font-size:10px;color:' + C.sub + ';line-height:1.6">' + esc(why) +
+          '<br>时间范围统计需要读本地对话记录；额度与费用不受影响。' +
+          '<br>App 可能升级了存储格式，可运行 <b>node history.mjs</b> 看详情。</div></div>';
+      }
+
       // 范围用量
       h += '<div class="sec"><div class="lbl"><span>' + (st.range === 'all' ? '累计用量' : '范围用量') + '</span>' +
         '<span><b>' + fmtTok(d.total) + '</b> token · ' + d.count + ' ' + d.countLabel + '</span></div>' +
@@ -624,5 +638,5 @@
   }, 30000);
   // 数据由 Node 侧推送；这里只负责在窗口尺寸变化时保持可见
   window.addEventListener('resize', function () { try { render(); } catch (e) {} });
-  window.__CAR_USAGE_OVERLAY__ = { version: '2.5.1', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
+  window.__CAR_USAGE_OVERLAY__ = { version: '2.6.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
 })();

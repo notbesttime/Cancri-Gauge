@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -34,15 +35,28 @@ function findArchive() {
   return null;
 }
 
+/** App 新版（v2）把归档拆成 zstd 压缩的独立文件，放在 store/chat-archives-v2 */
+const ARCHIVE_V2_DIRS = [
+  path.join(os.homedir(), 'AppData', 'Roaming', 'com.cancri.code', 'store', 'chat-archives-v2'),
+  path.join(os.homedir(), 'AppData', 'Roaming', 'cancri-code', 'store', 'chat-archives-v2'),
+];
+
+function findArchiveV2() {
+  for (const d of ARCHIVE_V2_DIRS) {
+    try { if (fs.existsSync(path.join(d, 'index.json'))) return d; } catch {}
+    try { if (fs.existsSync(path.join(d, 'items'))) return d; } catch {}
+  }
+  return null;
+}
+
+/** 解压 v2 的 .json.zst（Node 22.15+ / 23.8+ 自带 zstd） */
+function unzstd(buf) {
+  if (typeof zlib.zstdDecompressSync !== 'function') throw new Error('NO_ZSTD_SUPPORT');
+  return zlib.zstdDecompressSync(buf);
+}
+
 /** 读取并展平所有归档里的轮次（按 turnId 去重，保留最新） */
 export function collectTurns() {
-  const file = findArchive();
-  if (!file) return { ok: false, reason: 'NO_ARCHIVE', turns: [] };
-
-  let raw;
-  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (e) { return { ok: false, reason: 'PARSE_FAIL', turns: [] }; }
-
   const byId = new Map();
   const walkArchive = (arc) => {
     const msgs = (arc && Array.isArray(arc.messages)) ? arc.messages : [];
@@ -80,13 +94,56 @@ export function collectTurns() {
     }
   };
 
+  const finish = (src, extra) => {
+    const turns = [...byId.values()].filter((t) => t.at).sort((a, b) => a.at - b.at);
+    return Object.assign({ ok: true, file: src, turns }, extra || {});
+  };
+
+  // 优先读新版（v2）：index.json + items/*.json.zst
+  const v2dir = findArchiveV2();
+  if (v2dir) {
+    let files = [];
+    try {
+      const idx = JSON.parse(fs.readFileSync(path.join(v2dir, 'index.json'), 'utf8'));
+      if (idx && Array.isArray(idx.entries)) {
+        files = idx.entries.map((e) => path.join(v2dir, 'items', String(e.file || '')))
+          .filter((p) => { try { return p && fs.existsSync(p); } catch { return false; } });
+      }
+    } catch {}
+    // 索引缺失或全失效时，直接扫 items 目录兜底
+    if (!files.length) {
+      try {
+        files = fs.readdirSync(path.join(v2dir, 'items'))
+          .filter((f) => f.endsWith('.json.zst'))
+          .map((f) => path.join(v2dir, 'items', f));
+      } catch {}
+    }
+    let readOk = 0, firstErr = null;
+    for (const f of files) {
+      try {
+        const json = JSON.parse(unzstd(fs.readFileSync(f)).toString('utf8'));
+        walkArchive(json);
+        readOk++;
+      } catch (e) { if (!firstErr) firstErr = String(e && e.message || e); }
+    }
+    if (readOk > 0) return finish(v2dir, { format: 'v2', files: readOk, filesTotal: files.length });
+    if (firstErr === 'NO_ZSTD_SUPPORT') return { ok: false, reason: 'NO_ZSTD_SUPPORT', turns: [] };
+    // 读不出来就继续往下试 v1
+  }
+
+  // 兼容旧版（v1）：单个 chat-archives.json
+  const file = findArchive();
+  if (!file) return { ok: false, reason: 'NO_ARCHIVE', turns: [] };
+
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); }
+  catch (e) { return { ok: false, reason: 'PARSE_FAIL', turns: [] }; }
+
   if (Array.isArray(raw)) { for (const a of raw) walkArchive(a); }
   else {
     for (const k of Object.keys(raw)) walkArchive(raw[k]);
   }
-
-  const turns = [...byId.values()].filter((t) => t.at).sort((a, b) => a.at - b.at);
-  return { ok: true, file, turns };
+  return finish(file, { format: 'v1' });
 }
 
 /** 速率汇总 */

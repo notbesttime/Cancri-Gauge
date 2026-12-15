@@ -142,7 +142,7 @@ cd Cancri-Gauge
 | 数据 | 来源 |
 | --- | --- |
 | 套餐额度 / 官方用量 / 模型占比 | App 自己的接口（用你已登录的会话） |
-| 逐轮速度 / token | App 写在本地 `chat-archives.json` |
+| 逐轮速度 / token | App 写在本地 `store/chat-archives.json`（旧版）或 `store/chat-archives-v2/items/*.json.zst`（新版，zstd 压缩） |
 | 实时速度 | 读 App 界面正在显示的 `tok/s` 文本 |
 
 技术上，它通过 WebView2 的**远程调试端口**（CDP）把一段脚本注入 App 页面，
