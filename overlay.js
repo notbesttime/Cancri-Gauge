@@ -200,7 +200,8 @@
       cached: Number(t.cached || 0),
       cacheRate: Number(t.cacheRate || 0),
       count: Number(t.turns || 0),
-      countLabel: r.source === 'official' ? '次' : '轮',
+      countLabel: r.countLabel || (r.source === 'official' ? '次' : '轮'),
+      rangeSource: r.rangeSource || null,
       models: (r.models || []).map(function (m) {
         return { id: m.id, tokens: Number(m.tokens || 0), share: Number(m.share || 0), byok: Number(m.byok || 0), custom: !!m.custom };
       }),
@@ -537,7 +538,7 @@
 
       // 归档读取失败时明说，避免误以为"这个范围真的没用量"
       var arc = d.archive || { ok: true };
-      if (!arc.ok && source !== 'official') {
+      if (!arc.ok && source !== 'official' && d.rangeSource !== 'calls') {
         var why = arc.reason === 'NO_ARCHIVE' ? '没找到 App 的对话归档'
                 : arc.reason === 'NO_ZSTD_SUPPORT' ? '当前 Node 不支持 zstd 解压（需 22.15+）'
                 : arc.reason === 'PARSE_FAIL' ? '归档解析失败'
@@ -549,7 +550,8 @@
       }
 
       // 范围用量
-      h += '<div class="sec"><div class="lbl"><span>' + (st.range === 'all' ? '累计用量' : '范围用量') + '</span>' +
+      var useLabel = (st.range === 'all' ? '累计用量' : '范围用量') + (d.rangeSource === 'calls' ? '<i style="font-style:normal;font-size:9px;color:' + C.dim + '">（据官方明细）</i>' : '');
+      h += '<div class="sec"><div class="lbl"><span>' + useLabel + '</span>' +
         '<span><b>' + fmtTok(d.total) + '</b> token · ' + d.count + ' ' + d.countLabel + '</span></div>' +
         '<div class="kv">' +
         '<div><span class="k">输入</span><span class="v">' + fmtTok(d.tokIn) + '</span></div>' +
@@ -638,5 +640,5 @@
   }, 30000);
   // 数据由 Node 侧推送；这里只负责在窗口尺寸变化时保持可见
   window.addEventListener('resize', function () { try { render(); } catch (e) {} });
-  window.__CAR_USAGE_OVERLAY__ = { version: '2.6.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
+  window.__CAR_USAGE_OVERLAY__ = { version: '2.7.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
 })();

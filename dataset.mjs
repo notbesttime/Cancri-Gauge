@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectTurns, speedStats, aggregate } from './history.mjs';
+import { collectTurns, collectCalls, speedStats, aggregate } from './history.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.join(ROOT, 'data');
@@ -47,6 +47,39 @@ function archiveStatus() {
   return { ok: cache.ok, reason: cache.reason, format: cache.format };
 }
 
+/** 用官方逐次明细聚合某个时间范围（归档读不到时的兜底） */
+function aggregateCalls(calls, range, nowMs) {
+  const now = nowMs || Date.now();
+  const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  let from = 0;
+  if (range === 'today') from = d0.getTime();
+  else if (range === '24h') from = now - 24 * 3600e3;
+  else if (range === '7d') from = now - 7 * 24 * 3600e3;
+  else if (range === '30d') from = now - 30 * 24 * 3600e3;
+  const sel = calls.filter((c) => c.at >= from);
+  let tin = 0, tout = 0, cached = 0, cny = 0;
+  const byModel = new Map();
+  const byDay = new Map();
+  for (const c of sel) {
+    tin += c.tin; tout += c.tout; cached += c.cached; cny += c.cny;
+    const k = c.model || '(unknown)';
+    const e = byModel.get(k) || { id: k, tokens: 0, calls: 0 };
+    e.tokens += c.tin + c.tout; e.calls += 1;
+    byModel.set(k, e);
+    const dt = new Date(c.at);
+    const day = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    byDay.set(day, (byDay.get(day) || 0) + c.tin + c.tout);
+  }
+  const total = tin + tout;
+  const models = [...byModel.values()].sort((a, b) => b.tokens - a.tokens);
+  for (const m of models) m.share = total > 0 ? m.tokens / total : 0;
+  const days = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, tokens]) => ({ day, tokens }));
+  return {
+    totals: { in: tin, out: tout, cached, total, calls: sel.length, cacheRate: tin > 0 ? cached / tin : 0 },
+    models, days, cny,
+  };
+}
+
 function readSummary() {
   try { return JSON.parse(fs.readFileSync(SUMMARY, 'utf8')); } catch { return null; }
 }
@@ -73,7 +106,24 @@ export function buildOverlay(range) {
   const rg = RANGES.includes(range) ? range : 'all';
   const names = loadModelNames();
   const turns = getTurns(false);
-  const agg = aggregate(turns, rg, Date.now());
+  let agg = aggregate(turns, rg, Date.now());
+  const arch = archiveStatus();
+  let rangeSource = arch.ok ? 'archive' : null;
+  let countLabel = null;
+  // 归档读不到（或该范围本来就没抓到时），改用官方逐次明细兜底
+  if (!arch.ok || agg.totals.total === 0) {
+    const c = aggregateCalls(collectCalls(), rg, Date.now());
+    if (c.totals.total > 0) {
+      agg = {
+        from: agg.from, to: agg.to,
+        totals: { in: c.totals.in, out: c.totals.out, cached: c.totals.cached, total: c.totals.total,
+                  turns: c.totals.calls, calls: c.totals.calls, cacheRate: c.totals.cacheRate, byokTurns: 0 },
+        models: c.models, days: c.days, speed: agg.speed,
+      };
+      rangeSource = 'calls';
+      countLabel = '次';
+    }
+  }
   const summary = readSummary();
 
   let cost = ledgerCost(agg.from, agg.to);
@@ -119,7 +169,9 @@ export function buildOverlay(range) {
     ok: true,
     range: rg,
     source,
-    archive: archiveStatus(),
+    archive: arch,
+    rangeSource,
+    countLabel,
     totals,
     models,
     localOnly,

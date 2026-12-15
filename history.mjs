@@ -49,14 +49,96 @@ function findArchiveV2() {
   return null;
 }
 
-/** 解压 v2 的 .json.zst（Node 22.15+ / 23.8+ 自带 zstd） */
-function unzstd(buf) {
-  if (typeof zlib.zstdDecompressSync !== 'function') throw new Error('NO_ZSTD_SUPPORT');
-  return zlib.zstdDecompressSync(buf);
+const STORE_DIRS = [
+  path.join(os.homedir(), 'AppData', 'Roaming', 'com.cancri.code', 'store'),
+  path.join(os.homedir(), 'AppData', 'Roaming', 'cancri-code', 'store'),
+  path.join(os.homedir(), 'AppData', 'Local', 'com.cancri.code'),
+];
+
+/**
+ * 兜底：在 App 的数据目录里"找"归档，不管它叫什么名字、放在哪、用什么压缩。
+ * 只要某个文件里能解析出带 turnStats 的 messages，就当归档用。
+ */
+function scanForArchives(limitFiles) {
+  const max = limitFiles || 400;
+  const files = [];
+  const walk = (dir, depth) => {
+    if (depth < 0 || files.length >= max) return;
+    let ents = [];
+    try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      if (files.length >= max) return;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (/^(Cache|Code Cache|GPUCache|ShaderCache|GrShaderCache|GraphiteDawnCache|BrowserMetrics|EBWebView\\Cache)/i.test(e.name)) continue;
+        walk(p, depth - 1);
+        continue;
+      }
+      // 只挑可能是 JSON / 压缩 JSON 的
+      if (/^model-context\./i.test(e.name)) continue;   // 上下文快照，不是归档
+      if (/\.(json|zst|zstd|json\.zst|gz|br)$/i.test(e.name) || !/\.[a-z0-9]+$/i.test(e.name)) {
+        let st = null; try { st = fs.statSync(p); } catch {}
+        if (!st || st.size === 0 || st.size > 80 * 1024 * 1024) continue;
+        files.push({ path: p, size: st.size, mtime: st.mtimeMs });
+      }
+    }
+  };
+  for (const d of STORE_DIRS) { try { if (fs.existsSync(d)) walk(d, 3); } catch {} }
+  // 优先新文件
+  files.sort((a, b) => b.mtime - a.mtime);
+  return files.slice(0, max);
+}
+
+/** 按文件头魔数自动解压：zstd / gzip / brotli / 明文 */
+function maybeDecompress(buf) {
+  if (!buf || buf.length < 2) return buf;
+  const b = buf;
+  // zstd: 28 B5 2F FD
+  if (b.length > 4 && b[0] === 0x28 && b[1] === 0xB5 && b[2] === 0x2F && b[3] === 0xFD) {
+    if (typeof zlib.zstdDecompressSync !== 'function') throw new Error('NO_ZSTD_SUPPORT');
+    return zlib.zstdDecompressSync(b);
+  }
+  // gzip: 1F 8B
+  if (b[0] === 0x1F && b[1] === 0x8B) { try { return zlib.gunzipSync(b); } catch {} }
+  // xz: FD 37 7A 58 5A 00
+  if (b.length > 6 && b[0] === 0xFD && b[1] === 0x37 && b[2] === 0x7A) { try { return zlib.unzipSync(b); } catch {} }
+  // 明文 JSON：以 { 或 [ 开头
+  if (b[0] === 0x7B || b[0] === 0x5B) return b;
+  // 其它：当作可能被压缩过，逐个试
+  for (const fn of ['brotliDecompressSync', 'gunzipSync', 'inflateSync']) {
+    try { if (typeof zlib[fn] === 'function') return zlib[fn](b); } catch {}
+  }
+  return b;
 }
 
 /** 读取并展平所有归档里的轮次（按 turnId 去重，保留最新） */
+/** 官方逐次调用明细（data/calls.jsonl）：完全不依赖本地对话归档的第二数据源 */
+export function collectCalls() {
+  const byId = new Map();
+  let text = '';
+  try { text = fs.readFileSync(path.join(path.dirname(OUT), 'calls.jsonl'), 'utf8'); } catch { return []; }
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    let c; try { c = JSON.parse(line); } catch { continue; }
+    const at = Number(c.ts) || (c.at ? Date.parse(c.at) : null);
+    if (!at) continue;
+    const id = c.call_id || (at + '|' + (c.model_id || ''));
+    if (byId.has(id)) continue;
+    byId.set(id, {
+      id, at,
+      model: c.model_id || c.model || null,
+      tin: Number(c.tokens_in || 0),
+      tout: Number(c.tokens_out || 0),
+      cached: Number(c.tokens_cached || 0),
+      cny: Number(c.cost_cny || 0),
+    });
+  }
+  return [...byId.values()].sort((a, b) => a.at - b.at);
+}
+
 export function collectTurns() {
+  // 自检开关：模拟归档不可用，用来验证兜底路径
+  if (process.env.CANCRI_FORCE_NO_ARCHIVE === '1') return { ok: false, reason: 'NO_ARCHIVE', turns: [] };
   const byId = new Map();
   const walkArchive = (arc) => {
     const msgs = (arc && Array.isArray(arc.messages)) ? arc.messages : [];
@@ -121,7 +203,7 @@ export function collectTurns() {
     let readOk = 0, firstErr = null;
     for (const f of files) {
       try {
-        const json = JSON.parse(unzstd(fs.readFileSync(f)).toString('utf8'));
+        const json = JSON.parse(maybeDecompress(fs.readFileSync(f)).toString('utf8'));
         walkArchive(json);
         readOk++;
       } catch (e) { if (!firstErr) firstErr = String(e && e.message || e); }
@@ -133,17 +215,29 @@ export function collectTurns() {
 
   // 兼容旧版（v1）：单个 chat-archives.json
   const file = findArchive();
-  if (!file) return { ok: false, reason: 'NO_ARCHIVE', turns: [] };
-
-  let raw;
-  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (e) { return { ok: false, reason: 'PARSE_FAIL', turns: [] }; }
-
-  if (Array.isArray(raw)) { for (const a of raw) walkArchive(a); }
-  else {
-    for (const k of Object.keys(raw)) walkArchive(raw[k]);
+  if (file) {
+    try {
+      const raw = JSON.parse(maybeDecompress(fs.readFileSync(file)).toString('utf8'));
+      if (Array.isArray(raw)) { for (const a of raw) walkArchive(a); }
+      else { for (const k of Object.keys(raw)) walkArchive(raw[k]); }
+      if (byId.size) return finish(file, { format: 'v1' });
+    } catch {}
   }
-  return finish(file, { format: 'v1' });
+
+  // 最后兜底：不认识格式也没关系，满目录找一遍能解析出 turnStats 的文件
+  let scanned = 0, hit = 0;
+  for (const f of scanForArchives()) {
+    scanned++;
+    try {
+      const json = JSON.parse(maybeDecompress(fs.readFileSync(f.path)).toString('utf8'));
+      const before = byId.size;
+      walkArchive(json);
+      if (byId.size > before) hit++;
+    } catch {}
+  }
+  if (byId.size && hit) return finish('scan', { format: 'scan', files: hit, filesScanned: scanned });
+
+  return { ok: false, reason: 'NO_ARCHIVE', turns: [], filesScanned: scanned };
 }
 
 /** 速率汇总 */
