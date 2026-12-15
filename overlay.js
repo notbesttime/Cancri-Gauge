@@ -342,6 +342,9 @@
     '.mrow .tr>i{display:block;height:100%;border-radius:999px}',
     '.mrow .pc{width:33px;text-align:right;color:' + C.text + ';font-weight:600;font-size:10px}',
     '.mrow .tk{width:52px;text-align:right;color:' + C.dim + ';font-size:9.5px}',
+    '.repbtn{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:5px;background:rgba(251,191,36,.16);color:#fbbf24;cursor:pointer;font-weight:600}',
+    '.repbtn:hover{background:rgba(251,191,36,.28)}',
+    '.ft a{cursor:pointer}',
     '.mrow em.ext{font-style:normal;font-size:8px;padding:0 3px;margin-left:3px;border-radius:3px;background:rgba(56,189,248,.16);color:' + C.blue + ';vertical-align:middle}',
     '.mrow em.byok{font-style:normal;font-size:8px;padding:0 3px;margin-left:3px;border-radius:3px;background:rgba(251,191,36,.16);color:#fbbf24;vertical-align:middle}',
     '.lo{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px dashed ' + C.line + ';margin-top:5px;font-size:10px;color:' + C.sub + '}',
@@ -546,7 +549,8 @@
         h += '<div class="sec" style="border-color:rgba(251,191,36,.45)"><div class="lbl" style="color:#fbbf24"><span>⚠ 本地归档读不到</span></div>' +
           '<div style="font-size:10px;color:' + C.sub + ';line-height:1.6">' + esc(why) +
           '<br>时间范围统计需要读本地对话记录；额度与费用不受影响。' +
-          '<br>App 可能升级了存储格式，可运行 <b>node history.mjs</b> 看详情。</div></div>';
+          '<br>App 可能升级了存储格式。<a id="report" class="repbtn">报告问题</a>' +
+          '<span style="color:' + C.dim + '">（自动附上诊断信息，不含账号/金额）</span></div></div>';
       }
 
       // 范围用量
@@ -583,8 +587,12 @@
       h += '</div>';
     }
 
-    h += '<div class="ft"><span>' + (st.spinning ? '请求中…' : (function(){var t=Math.max(st.updated||0, (st.live&&st.live.at)||0);return t?'同步于 '+new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'等待同步';})()) + '</span>' +
-      '<a id="openDash">完整面板</a></div></div>';
+    var syncTxt = st.spinning ? '请求中…'
+      : (st.reportAt && !st.reportDone) ? '正在准备诊断…'
+      : (st.reportDone ? '✅ 诊断已复制，Issue 页已打开'
+      : (function(){var t=Math.max(st.updated||0, (st.live&&st.live.at)||0);return t?'同步于 '+new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'等待同步';})());
+    h += '<div class="ft"><span>' + syncTxt + '</span>' +
+      '<span><a id="report">反馈</a> · <a id="openDash">完整面板</a></span></div></div>';
     wrap.innerHTML = h;
     bind();
   }
@@ -594,6 +602,12 @@
     if (min) min.addEventListener('click', function () { st.open = false; save(); render(); });
     var rf = sh.getElementById('refresh');
     if (rf) rf.addEventListener('click', function (e) { e.stopPropagation(); liveRefresh(); });
+    var rp = sh.getElementById('report');
+    if (rp) rp.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      st.reportAt = Date.now(); st.reportDone = 0;
+      save(); render();
+    });
     var od = sh.getElementById('openDash');
     if (od) od.addEventListener('click', function () { window.open(API + '/', '_blank'); });
 
@@ -640,5 +654,5 @@
   }, 30000);
   // 数据由 Node 侧推送；这里只负责在窗口尺寸变化时保持可见
   window.addEventListener('resize', function () { try { render(); } catch (e) {} });
-  window.__CAR_USAGE_OVERLAY__ = { version: '2.7.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
+  window.__CAR_USAGE_OVERLAY__ = { version: '2.8.0', setData: setData, render: render, liveRefresh: liveRefresh, requestRefresh: requestRefresh, state: st };
 })();

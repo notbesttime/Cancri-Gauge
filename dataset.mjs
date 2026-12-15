@@ -47,6 +47,11 @@ function archiveStatus() {
   return { ok: cache.ok, reason: cache.reason, format: cache.format };
 }
 
+/** 供诊断使用：拿归档状态，永不抛异常 */
+export function archiveStatusSafe() {
+  try { return archiveStatus(); } catch (e) { return { ok: false, reason: 'THROW:' + (e && e.message) }; }
+}
+
 /** 用官方逐次明细聚合某个时间范围（归档读不到时的兜底） */
 function aggregateCalls(calls, range, nowMs) {
   const now = nowMs || Date.now();

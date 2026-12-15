@@ -104,7 +104,7 @@ async function gracefulClose() {
   return false;
 }
 
-const STATUS_EXPR = "(function(){var h=document.getElementById('car-usage-overlay-host');if(!(h&&h.shadowRoot))return {present:false};var o=window.__CAR_USAGE_OVERLAY__;return {present:true,version:o?o.version:null,n:o&&o.state&&o.state.bundle?Object.keys(o.state.bundle.ranges).length:0,askedAt:o&&o.state?o.state.askedAt:0,updated:o&&o.state?o.state.updated:0};})()";
+const STATUS_EXPR = "(function(){var h=document.getElementById('car-usage-overlay-host');if(!(h&&h.shadowRoot))return {present:false};var o=window.__CAR_USAGE_OVERLAY__;return {present:true,version:o?o.version:null,n:o&&o.state&&o.state.bundle?Object.keys(o.state.bundle.ranges).length:0,askedAt:o&&o.state?o.state.askedAt:0,updated:o&&o.state?o.state.updated:0,reportAt:o&&o.state?o.state.reportAt:0,reportDone:o&&o.state?o.state.reportDone:0,ua:navigator.userAgent};})()";
 
 let lastPushAt = 0;
 let lastCollectAt = 0;
@@ -115,6 +115,58 @@ const PUSH_INTERVAL = 12000;  // 12 秒推一次，够快又不浪费
 // App 关掉后看护进程不该永远挂着：连续这么久没见到 App 就自己退出
 const IDLE_EXIT_MS = Number(process.env.CANCRI_IDLE_EXIT_MS || 10 * 60 * 1000);
 let idleSince = 0;
+
+let lastReportAt = 0;
+
+/** 把文字放进剪贴板（走 PowerShell，中文不会乱码） */
+function copyToClipboard(text) {
+  // 注意：不能 detached —— 独立进程组的 PowerShell 无法访问剪贴板（会静默失败且退出码为 0）
+  return new Promise((resolve) => {
+    try {
+      const p = spawn('powershell', ['-NoProfile', '-NonInteractive', '-Command', 'Set-Clipboard -Value $env:CAR_DIAG_TEXT'], {
+        windowsHide: true, env: Object.assign({}, process.env, { CAR_DIAG_TEXT: text }), stdio: ['ignore', 'ignore', 'pipe'],
+      });
+      let err = '';
+      p.stderr.on('data', (d) => { err += d.toString(); });
+      p.on('error', () => resolve(false));
+      p.on('exit', (code) => {
+        if (code !== 0 && err) log(C.gray('  剪贴板写入提示: ' + err.trim().slice(0, 120)));
+        resolve(code === 0);
+      });
+    } catch { resolve(false); }
+  });
+}
+
+/** 打开浏览器到预填好的 Issue 页面 */
+function openIssue(url) {
+  try {
+    spawn('cmd', ['/c', 'start', '', url], { windowsHide: true, stdio: 'ignore', detached: true }).unref();
+    return true;
+  } catch { return false; }
+}
+
+/** 用户点了「报告问题」：生成诊断 -> 复制到剪贴板 -> 打开 Issue 页 */
+async function handleReport(c, st) {
+  if (!st || !st.reportAt || st.reportAt <= lastReportAt) return;
+  lastReportAt = st.reportAt;
+  log(C.gray('· 正在生成诊断信息…'));
+  let diag;
+  try {
+    const { buildDiagnostics } = await import('./diagnostics.mjs');
+    const { archiveStatusSafe } = await import('./dataset.mjs');
+    diag = buildDiagnostics({ version: st.version, ua: st.ua, archive: archiveStatusSafe() });
+  } catch (e) {
+    log(C.red('x 诊断生成失败: ' + (e && e.message)));
+    try { await c.eval("(function(){var o=window.__CAR_USAGE_OVERLAY__;o.state.reportDone=Date.now();o.state.reportOk=false;o.render();return 1;})()"); } catch {}
+    return;
+  }
+  const copied = await copyToClipboard(diag.body);
+  const opened = openIssue(diag.issueUrl);
+  log(C.green('√ 诊断已' + (copied ? '复制' : '生成') + '，' + (opened ? '已打开 Issue 页面' : '请手动访问 ' + diag.repo)));
+  try {
+    await c.eval("(function(){var o=window.__CAR_USAGE_OVERLAY__;o.state.reportDone=Date.now();o.state.reportOk=" + (copied ? 'true' : 'false') + ";o.render();return 1;})()");
+  } catch {}
+}
 
 let lastState = '';
 function setState(s, msg) {
@@ -131,6 +183,9 @@ async function ensureOverlay() {
   await c.connect();
   try {
     const st = await c.eval(STATUS_EXPR);
+    if (st && st.present && st.reportAt) {
+      try { await handleReport(c, st); } catch (e) { log(C.red('x ' + (e && e.message))); }
+    }
     if (st && st.present) {
       const needPush = !st.n || (Date.now() - lastPushAt > PUSH_INTERVAL) || (st.askedAt && st.askedAt > lastPushAt);
       if (needPush) {
